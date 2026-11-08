@@ -1,0 +1,51 @@
+import { supabase } from "./supabase";
+
+const BUCKET = "alter-character-artwork";
+export type ArtworkKind = "portrait" | "fullBody" | "banner";
+
+function extensionFor(type: string): string {
+  if (type === "image/jpeg") return "jpg";
+  if (type === "image/png") return "png";
+  if (type === "image/webp") return "webp";
+  if (type === "image/gif") return "gif";
+  throw new Error("Please choose a JPEG, PNG, WebP, or GIF image.");
+}
+
+async function currentUserId(): Promise<string> {
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) throw new Error("Please sign in to upload artwork.");
+  return data.user.id;
+}
+
+/** Upload artwork to private storage. Store the returned PATH in character data, not the signed URL. */
+export async function uploadCharacterArtwork(characterId: string, kind: ArtworkKind, file: File): Promise<string> {
+  if (!/^[0-9a-f-]{36}$/i.test(characterId)) throw new Error("Invalid character ID.");
+  const ext = extensionFor(file.type);
+  if (file.size > 12 * 1024 * 1024) throw new Error("Artwork must be 12 MB or smaller.");
+  const userId = await currentUserId();
+  const path = `${userId}/${characterId}/${kind}-${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
+    contentType: file.type,
+    cacheControl: "3600",
+    upsert: false,
+  });
+  if (error) throw error;
+  return path;
+}
+
+/** Signed URLs expire. Generate a fresh one when a private image needs to be displayed. */
+export async function getCharacterArtworkUrl(path: string): Promise<string> {
+  const userId = await currentUserId();
+  if (!path.startsWith(`${userId}/`)) throw new Error("This artwork belongs to another account.");
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600);
+  if (error || !data?.signedUrl) throw error ?? new Error("Could not load artwork.");
+  return data.signedUrl;
+}
+
+/** Delete only paths owned by the signed-in user. Call after confirming references are no longer needed. */
+export async function deleteCharacterArtwork(path: string): Promise<void> {
+  const userId = await currentUserId();
+  if (!path.startsWith(`${userId}/`)) throw new Error("This artwork belongs to another account.");
+  const { error } = await supabase.storage.from(BUCKET).remove([path]);
+  if (error) throw error;
+}

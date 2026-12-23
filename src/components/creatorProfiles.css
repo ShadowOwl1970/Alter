@@ -1,0 +1,57 @@
+.sc .cp-manager,.cp-manager.sc {width:min(840px,96vw);overflow-wrap:anywhere}
+.cp-face{margin-block:16px;overflow-wrap:anywhere}
+.cp-cover{height:clamp(100px,18vw,230px);border-radius:16px;overflow:hidden;background:linear-gradient(125deg,#211d30,var(--cp-color))}
+.cp-cover img,.cp-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.cp-author{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:0 10px 20px}
+.cp-author>div{padding-top:10px;min-width:0}
+.cp-photo{width:clamp(78px,12vw,122px);aspect-ratio:1;display:grid;place-items:center;margin-top:-38px;border:4px solid var(--surface,#211d30);outline:3px solid var(--cp-color);background:#312441;color:white;overflow:hidden;border-radius:50%;font-size:2rem}
+.cp-photo img{min-height:0}
+.cp-face p{white-space:pre-wrap;line-height:1.65;max-width:72ch}
+.cp-face h3{padding-left:12px;border-left:4px solid var(--cp-color)}
+.cp-featured{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(145px,100%),1fr));gap:12px}
+.sc .cp-featured button{display:flex;flex-direction:column;gap:7px;text-align:left;padding:10px;overflow-wrap:anywhere}
+.sc .cp-featured button:disabled{opacity:1}
+.cp-featured img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px}
+.cp-manager fieldset{border:1px solid #9983bf88;border-radius:12px;min-width:0;padding:16px}
+.cp-manager label input,.cp-manager label textarea{display:block;width:100%;margin-top:6px}
+.cp-manager label input[type=checkbox]{width:auto}
+.cp-manager label input[type=color]{width:80px;padding:4px;height:42px}
+.cp-manager .cp-footer{position:sticky;bottom:0;background:#221e31;box-shadow:0 28px 0 #221e31;padding:10px 0;border-top:1px solid #9983bf88}
+.cp-manager .sc-tools>strong{margin-right:auto}
+.cp-manager .sc-tools label{min-width:0}
+
+.sc .so-profile {background:transparent;border:0;padding:0}
+.cp-public .cp-cover:empty {display:none}
+.cp-public .cp-cover {height:clamp(90px,13vw,170px);margin-bottom:16px}
+.cp-public .cp-author {align-items:flex-start;gap:clamp(14px,3vw,32px);margin:0 0 22px;flex-wrap:nowrap}
+.cp-public .cp-author>div {flex:1;padding:0}
+.cp-public .cp-photo {width:clamp(84px,17vw,178px);margin:0;flex:none;border-width:2px}
+.cp-public .cp-name,.cp-counts {display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+.cp-public .cp-name span {color:var(--muted,#bfb6d2)}
+.sc .cp-public .cp-name h2 {margin:0;font-size:clamp(1.4rem,3vw,2rem)}
+.cp-counts {margin:12px 0}
+.sc .cp-actions>button {border-radius:99px;padding:10px 18px}
+.cp-public .cp-author h3 {border:0;padding:0;margin:14px 0 4px}
+.cp-public .cp-author p {margin:8px 0}
+@media(max-width:550px){
+ .cp-public .cp-author {display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px}
+ .cp-public .cp-photo {width:76px}
+ .cp-public .cp-author>div {display:contents}
+ .cp-public .cp-name {align-self:center;display:grid}
+ .cp-public .cp-author>div>:not(.cp-name) {grid-column:1/-1;margin:0}
+}
+
+.cp-face[data-painted=true] {padding:clamp(14px,3vw,24px);border-radius:20px}
+.cp-face[data-painted=true] :is(.cp-name span,h2,h3,p) {color:inherit}
+.cp-face .cp-actions {font-family:system-ui,sans-serif}
+.cp-appearance {margin:0 0 18px;display:grid;gap:14px}
+.cp-palettes {display:flex;gap:6px;flex-wrap:wrap}
+.sc .cp-palettes button {display:flex;align-items:center;gap:6px;border-radius:30px;font-size:.88rem;padding:7px 10px}
+.cp-palettes i {width:20px;height:20px;border-radius:50%;border:1px solid #ffffff80}
+.cp-pickers {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:10px}
+.cp-manager .cp-pickers label {display:flex;flex-direction:column;justify-content:space-between;margin:0}
+.cp-manager .cp-pickers select {color:inherit;background:#342e46;border:1px solid #9983bf88;border-radius:9px;min-width:0;padding:10px;font:inherit;margin-top:6px}
+.cp-manager .cp-pickers input[type=color] {cursor:pointer;width:100%;border-radius:9px}
+.cp-example {background:#9150df38;justify-self:end;border-radius:16px 4px 16px 16px;padding:12px 16px;line-height:1.6}
+.cp-appearance p {margin:0;font-size:.9rem}
+.cp-appearance>button {justify-self:start}

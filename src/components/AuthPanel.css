@@ -13,3 +13,18 @@
 .alter-auth-switch { display: block; margin: 20px auto 0; border: 0; background: transparent; color: #c79bff; cursor: pointer; font: inherit; }
 .alter-auth-error { color: #ff9eaa; }
 .alter-auth-message { color: #76e4c7; }
+.alter-auth-shell, .alter-auth-card { box-sizing:border-box; min-width:0; }
+.alter-auth-shell a[href^="mailto:"] {
+  color:#dbc6ff;
+  font-weight:600;
+  line-height:1.6;
+  text-decoration:underline;
+  text-underline-offset:.18em;
+  overflow-wrap:anywhere;
+}
+.alter-auth-shell a[href^="mailto:"]:hover { color:white; }
+.alter-auth-shell a[href^="mailto:"]:focus-visible { outline:2px solid #dbc6ff; outline-offset:3px; }
+@media(max-width:480px) {
+ .alter-auth-shell { padding:12px; }
+ .alter-auth-card { padding:20px 16px; }
+}

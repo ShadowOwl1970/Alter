@@ -1,3 +1,4 @@
+import {Contact,Policies} from "./Beta"
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { supabase } from "../lib/supabase";
@@ -76,9 +77,9 @@ export default function AuthPanel() {
     <main className="alter-auth-shell">
       <section className="alter-auth-card" aria-label="Alter account access">
         <img className="alter-auth-logo" src={import.meta.env.BASE_URL+"images/alter-logo.png"} alt="Alter logo" />
-        <p className="alter-auth-kicker">ALTER</p>
+        <p className="alter-auth-kicker">ALTER · BETA 2.0.8</p>
         <h1>{mode === "signin" ? "Welcome back" : "Create your account"}</h1>
-        <p className="alter-auth-subtitle">A place for every character and every story.</p>
+        <p className="alter-auth-subtitle">Crossroads early access · 16+ · New testers, open Alter in Root to join.</p>
         <form onSubmit={submit}>
           <label htmlFor="alter-auth-email">Email address</label>
           <input ref={address} readOnly={busy || sending} id="alter-auth-email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setError(""); setMessage(""); }} required />
@@ -96,6 +97,8 @@ export default function AuthPanel() {
         <button disabled={busy || sending} className="alter-auth-switch" type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(""); setMessage(""); }}>
           {mode === "signin" ? "New to Alter? Create an account" : "Already have an account? Sign in"}
         </button>
+        <Contact topic="Sign-in help"/>
+        <Policies/>
       </section>
     </main>
   );

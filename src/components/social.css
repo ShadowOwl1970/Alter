@@ -1,0 +1,20 @@
+.sc .so-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sc .so-actions button{padding:8px 10px;min-height:40px;font-size:.9rem}
+.sc .so-actions button[aria-pressed=true]{background:#7141b7;color:white}
+.sc .so-actions small{width:100%}
+.sc button.so-link{padding:4px 0;border:0;background:none;color:var(--purple,#c9a9ff);font-weight:600;overflow-wrap:anywhere}
+.sc .so-link:hover{text-decoration:underline}
+.sc-grid .so-card{padding:10px 14px 14px;margin-top:auto;border-top:1px solid #9983bf44}
+.sc-grid .so-card .so-actions{margin:8px 0 0}
+.sc-grid .so-card+button.sc-remove{margin-top:0}
+.sc-grid .so-card span{display:block;font-size:.82rem;opacity:.85}
+.sc .so-profile,.sc .so-thread{background:var(--surface,#211d30);border:1px solid #9983bf55;padding:clamp(14px,2vw,24px);border-radius:16px;margin:16px auto}
+.so-thread{max-width:860px;scroll-margin-top:20px}
+.so-thread form input,.so-thread form textarea{display:block;width:100%;margin-top:6px}
+.so-thread time,.so-thread form p{font-size:.88rem;opacity:.85}
+.so-thread article{border-top:1px solid #9983bf55;padding:10px 0}
+.so-thread article p{white-space:pre-wrap}
+.so-initial{width:60px;height:60px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(140deg,#784aba,#423064);color:#fff;font-size:1.8rem}
+.so-profile .sc-tools>div{flex:1;min-width:min(160px,100%)}
+.sc .so-profile h2{margin:0 0 6px}
+.sc .so-post{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px auto;max-width:860px}

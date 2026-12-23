@@ -1,0 +1,375 @@
+.world-channels {
+  margin: 1rem 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.world-channels .world-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.world-channels .world-actions :is(input, textarea) {
+  flex: 1 1 14rem;
+  min-width: 0;
+  margin: 0;
+}
+.world-channels .world-actions button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.world-channels
+  .world-actions
+  :is([aria-pressed="true"], [aria-expanded="true"]) {
+  background: #7743bd;
+  color: white;
+}
+.world-log {
+  height: clamp(12rem, 42dvh, 36rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #171421;
+  color: #faf8ff;
+  border-radius: 14px;
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+}
+.world-log small {
+  color: #c0b6d0;
+}
+.world-log article p {
+  margin: 0.3rem 0 1rem;
+  white-space: pre-wrap;
+}
+body:has(dialog.world-room[open]) {
+  overflow: hidden;
+}
+dialog.world-room {
+  width: min(1480px, 98vw);
+  height: 96dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  padding: 0;
+  border: 1px solid #564967;
+  border-radius: 18px;
+  background: #211f2d;
+  color: #faf8ff;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.world-room::backdrop {
+  background: #080611cc;
+}
+.world-room * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.wr-shell,
+.wr-main {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 0.6rem;
+  padding: 1rem;
+}
+.wr-layout {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  gap: 1rem;
+}
+.wr-rail,
+.wr-notes {
+  overflow: auto;
+  flex: 0 0 clamp(200px, 20vw, 290px);
+}
+.wr-main {
+  flex: 1;
+  background: #191724;
+  border-radius: 14px;
+  overflow: auto;
+}
+.wr-top,
+.world-room .world-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+}
+.wr-top strong {
+  flex: 1;
+}
+.world-room button {
+  font: inherit;
+  background: #332e45;
+  color: inherit;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #544868;
+  border-radius: 0.65rem;
+  cursor: pointer;
+}
+.world-room button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.wr-rail nav section {
+  display: grid;
+  gap: 4px;
+  margin: 1rem 0;
+}
+.wr-rail nav strong {
+  font-size: 0.82rem;
+  color: #bcacce;
+  margin: 0 0.6rem 0.25rem;
+}
+.wr-rail nav button {
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+  overflow-wrap: anywhere;
+}
+.wr-rail nav button:hover {
+  border-color: #9370ce;
+}
+.world-room button:is([aria-pressed="true"], [aria-expanded="true"]),
+.wr-main .world-actions button:last-child {
+  background: #7743bd;
+  color: white;
+}
+.world-room :is(input, textarea, select) {
+  background: #322e42;
+  color: #fff;
+  border: 1px solid #65557e;
+  border-radius: 10px;
+  font: inherit;
+  padding: 0.65rem;
+  margin: 0;
+  max-width: 100%;
+}
+.wr-main .world-log {
+  height: auto;
+  flex: 1;
+  min-height: 120px;
+  margin: 0;
+  background: transparent;
+  padding: 0.5rem;
+}
+.world-log article {
+  margin-bottom: 0.9rem;
+}
+.world-log strong {
+  color: #d1b9ff;
+}
+.wr-OOC article {
+  width: fit-content;
+  max-width: 85%;
+  padding: 0.7rem 0.9rem;
+  background: #373047;
+  border-radius: 16px 16px 16px 4px;
+}
+.wr-OOC article[data-mine="true"] {
+  margin-left: auto;
+  background: #623da3;
+  border-radius: 16px 16px 4px;
+}
+.wr-OOC article :is(strong, small) {
+  color: #eee6ff;
+}
+.wr-OOC article p,
+.wr-NOTES article p {
+  margin-bottom: 0;
+}
+.wr-notes > section {
+  padding: 14px;
+  background: #fff0b9;
+  color: #282235;
+  border-radius: 5px 18px 5px 5px;
+  margin-bottom: 0.8rem;
+}
+.wr-notes > section + section {
+  background: #dfd3ff;
+}
+.wr-notes .world-log {
+  background: transparent;
+  height: 25dvh;
+  padding: 0.4rem 0;
+}
+.wr-notes .world-log :is(small, strong, p),
+.wr-notes .world-log {
+  color: #282235;
+}
+.wr-notes textarea {
+  width: 100%;
+  background: #ffffff66;
+  color: #282235;
+  margin: 0.5rem 0;
+  resize: vertical;
+}
+.wr-notes button {
+  color: white;
+}
+@media (max-width: 850px) {
+  dialog.world-room {
+    height: 100dvh;
+    width: 100vw;
+    border: 0;
+    border-radius: 0;
+  }
+  .wr-layout {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .wr-rail {
+    flex: 0 0 auto;
+    max-height: 28dvh;
+  }
+  .wr-rail nav,
+  .wr-rail nav section {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    white-space: nowrap;
+    margin: 0;
+  }
+  .wr-rail nav {
+    overflow: auto;
+  }
+  .wr-rail nav > * {
+    flex-shrink: 0;
+  }
+  .wr-rail summary {
+    padding: 0.35rem;
+  }
+  .wr-shell,
+  .wr-main {
+    padding: 0.5rem;
+  }
+  .world-room button {
+    font-size: 0.85rem;
+    padding: 0.5rem;
+  }
+  .wr-layout[data-notes="true"] :is(.wr-main, .wr-rail) {
+    display: none;
+  }
+  .wr-notes {
+    flex: 1;
+  }
+}
+.wr-npcs fieldset {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.35rem;
+  border: 0;
+  margin: 0;
+}
+.wr-npcs input[type="file"] {
+  width: 100%;
+}
+.wr-rail summary {
+  cursor: pointer;
+  color: #d1b9ff;
+  padding: 0.55rem;
+}
+.wr-top input[type="number"] {
+  width: 5rem;
+}
+.world-room .wr-compose {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid #564968;
+  border-radius: 16px;
+  background: #312c40;
+  padding: 5px;
+  flex: none;
+}
+.world-room .wr-compose textarea {
+  flex: 1;
+  background: transparent;
+  color: #fff;
+  margin: 0;
+  border: 0;
+  resize: vertical;
+  padding: 8px;
+  max-height: 20vh;
+}
+.world-room .wr-compose button,
+.world-room .wr-tools button {
+  background: transparent;
+  color: #e3d8fa;
+  border: 0;
+  min-width: 30px;
+  padding: 4px;
+  font-size: 1.2rem;
+}
+.wr-notes .wr-compose {
+  flex-wrap: nowrap;
+}
+.world-log article {
+  position: relative;
+}
+.world-log article blockquote {
+  margin: 0.3rem 0;
+  padding-left: 0.55rem;
+  border-left: 2px solid;
+  opacity: 0.85;
+}
+.wr-IC article {
+  padding-left: 52px;
+  min-height: 48px;
+}
+.wr-avatar,
+.wr-avatar img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.wr-avatar {
+  display: grid;
+  place-items: center;
+  background: #433361;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.wr-picture {
+  display: block;
+  max-width: 100%;
+  max-height: 34vh;
+  border-radius: 10px;
+}
+.world-room .wr-tools {
+  position: absolute;
+  right: 0;
+  top: -8px;
+  background: #342d46;
+  color: white;
+  display: flex;
+  border-radius: 9px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.world-room .wr-tools button {
+  font-size: 0.9rem;
+}
+.world-log article:is(:hover, :focus-within) .wr-tools {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none), (pointer: coarse) {
+  .world-room .wr-tools {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+    width: fit-content;
+    flex-wrap: wrap;
+  }
+}
+body:has(.world-room[open]) .world-room input[hidden] {
+  display: none;
+}

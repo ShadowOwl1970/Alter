@@ -1,0 +1,38 @@
+.channel-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.4rem 0;
+  min-width: 0;
+}
+.channel-controls :is(button, select, input) {
+  font: inherit;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.channel-controls input {
+  flex: 1 1 10rem;
+  background: #302b40;
+  color: white;
+  padding: 0.56rem;
+  border: 1px solid #756493;
+  border-radius: 10px;
+}
+.channel-controls span {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+.channel-controls button.remove-channel {
+  color: #ffb4c2;
+  border-color: #ab6078;
+}
+.world-room .channel-controls button,
+.sc .channel-controls button {
+  font-size: 0.9rem;
+  padding: 0.45rem 0.7rem;
+}
+.world-room .channel-controls button.sc-main {
+  background: #7743bd;
+}

@@ -1,3 +1,4 @@
+import {roomFor,full} from "./libraryFile"
 import { useState } from "react";
 import { fetchCloudRecords, uploadCloudCharacter, isCloudCharacter } from "./CharacterCloudSync";
 import type { CloudCharacter } from "./CharacterCloudSync";
@@ -26,8 +27,8 @@ export default function CloudBackup({ userId }: { userId: string }) {
     finally { setBusy(false); }
   }
   async function restore() {
-    const local = readCharacters(storageKey(userId));
     const cloud = await fetchCloudRecords(userId);
+    const local = readCharacters(storageKey(userId));
     const pending = JSON.parse(localStorage.getItem(pendingKey(userId)) || "{}") as Record<string, string>;
     const existing = new Set(local.map(c => c.id));
     const missing = cloud.filter(r => !existing.has(r.character.id) && !pending[r.character.id]);
@@ -50,10 +51,15 @@ export default function CloudBackup({ userId }: { userId: string }) {
       try {
         revisions[character.id] = await uploadCloudCharacter(userId, character, revisions[character.id] ?? 0);
         localStorage.setItem(revisionKey(userId), JSON.stringify(revisions));
+        const pending=JSON.parse(localStorage.getItem(pendingKey(userId))||"{}")
+        if(pending[character.id]==="save"&&JSON.stringify(readCharacters(storageKey(userId)).find(c=>c.id===character.id))===JSON.stringify(character)){
+          delete pending[character.id]
+          localStorage.setItem(pendingKey(userId),JSON.stringify(pending))
+        }
         count++;
-      } catch (e) { throw new Error(`${count} of ${local.length} backed up. ${e instanceof Error ? e.message : "Cloud conflict"}`); }
+      } catch (e) { throw new Error(`${count} of ${local.length} backed up. ${e instanceof Error ? e.message : "Cloud conflict"}`, {cause:e}); }
     }
-    localStorage.removeItem(pendingKey(userId));
+
     return `Backed up ${count} character(s).`;
   }
   async function importLegacy() {
@@ -62,6 +68,7 @@ export default function CloudBackup({ userId }: { userId: string }) {
     const local = readCharacters(storageKey(userId));
     const existing = new Set(local.map(c => c.id));
     const missing = legacy.filter(c => !existing.has(c.id));
+    if(!roomFor("character",local.length,missing.length))throw Error(full("character"))
     if (!missing.length) return "All legacy characters already exist in this account's local library.";
     if (!window.confirm(`Import ${missing.length} legacy character(s) into this signed-in account's local library? Make sure this is YOUR original library. The legacy data will not be deleted. Cloud upload is a separate step.`)) return "Import cancelled.";
     localStorage.setItem(storageKey(userId), JSON.stringify([...local, ...missing]));

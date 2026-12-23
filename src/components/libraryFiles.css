@@ -1,0 +1,8 @@
+.alter-app .library-files{display:grid;gap:.7rem;margin:1rem 0;padding:1rem;border:1px solid var(--border);border-radius:16px;background:var(--surface);min-width:0;overflow-wrap:anywhere}
+.library-files>div{display:flex;flex-wrap:wrap;gap:.6rem}
+.alter-app .library-files :is(button,select){background:var(--surface-raised);color:var(--text);padding:.55rem .8rem;min-height:44px;min-width:0;max-width:100%;border:1px solid var(--border);border-radius:10px;font:inherit}
+.alter-app .library-files :is(button,select):enabled:hover{border-color:var(--purple);cursor:pointer}
+.library-files button:disabled{opacity:.55}
+.library-files small{line-height:1.5}
+.library-files input[hidden],.library-files p:empty{display:none}
+.library-files p{margin:0}

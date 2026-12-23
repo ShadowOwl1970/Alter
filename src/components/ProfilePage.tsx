@@ -1,21 +1,18 @@
-import { useState } from "react";
+import {loadPreferences,defaultTheme,themePresets,readTheme,type Layout,type Theme,type Preferences} from "./profilePreferences"
+import {fieldLabels,fieldsBySection} from "./profileFields"
+import {characterArt} from "./showcaseArt"
+import {Publish} from "./Showcase"
+import {characterExcerpts} from "./showcaseModel"
+import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import "./ProfilePage.css";
-import { ArtworkImage, useArtworkUrl } from "./CloudArtwork";
+import { supabase } from "../lib/supabase";
+import { useArtworkUrl } from "./useArtworkUrl";
+import { ArtworkImage } from "./CloudArtwork";
 
 type FieldValue = string | string[];
 type Character = { id: string; fields: Record<string, FieldValue>; sections: { id: string; title: string; content: string }[] };
-type Layout = "classic" | "immersive" | "compact";
 type Section = { id: string; label: string; items: { label: string; value: string }[] };
-type Theme = { preset: string; background: string; surface: string; text: string; accent: string; font: string; backgroundStyle: string; backgroundImage: string; opacity: number; corners: string };
-type Preferences = { layout: Layout; order: string[]; hidden: string[]; theme: Theme };
-const themePresets: Record<string, Theme> = {
-  "Alter Night": { preset: "Alter Night", background: "#10101b", surface: "#191827", text: "#f3f0fa", accent: "#ad6aff", font: "system", backgroundStyle: "solid", backgroundImage: "", opacity: 100, corners: "rounded" },
-  "Moonlit": { preset: "Moonlit", background: "#0e1b2b", surface: "#172b40", text: "#edf7ff", accent: "#58d5f5", font: "serif", backgroundStyle: "gradient", backgroundImage: "", opacity: 95, corners: "rounded" },
-  "Rosewood": { preset: "Rosewood", background: "#24131e", surface: "#38202e", text: "#fff1f5", accent: "#f28cb6", font: "serif", backgroundStyle: "gradient", backgroundImage: "", opacity: 95, corners: "soft" },
-  "Forest": { preset: "Forest", background: "#10221d", surface: "#1c352b", text: "#ecfff2", accent: "#9be0a8", font: "system", backgroundStyle: "solid", backgroundImage: "", opacity: 100, corners: "rounded" },
-};
-const defaultTheme = themePresets["Alter Night"];
 const SAVED_THEMES_KEY = "alter-saved-profile-themes-v1";
 type SavedTheme = { id: string; name: string; theme: Theme };
 function loadSavedThemes(): SavedTheme[] {
@@ -33,46 +30,55 @@ function loadSavedThemes(): SavedTheme[] {
   } catch { return []; }
 }
 
-const validHex = (value: unknown, fallback: string) => typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
-function readTheme(value: unknown): Theme {
-  if (!value || typeof value !== "object") return { ...defaultTheme };
-  const t = value as Record<string, unknown>;
-  return { preset: typeof t.preset === "string" ? t.preset : "Custom", background: validHex(t.background, defaultTheme.background), surface: validHex(t.surface, defaultTheme.surface), text: validHex(t.text, defaultTheme.text), accent: validHex(t.accent, defaultTheme.accent), font: ["system", "serif", "mono"].includes(String(t.font)) ? String(t.font) : "system", backgroundStyle: ["solid", "gradient", "image"].includes(String(t.backgroundStyle)) ? String(t.backgroundStyle) : "solid", backgroundImage: typeof t.backgroundImage === "string" ? t.backgroundImage : "", opacity: typeof t.opacity === "number" && Number.isFinite(t.opacity) ? Math.max(50, Math.min(100, t.opacity)) : 100, corners: ["rounded", "soft", "square"].includes(String(t.corners)) ? String(t.corners) : "rounded" };
-}
-
 const defaultOrder = ["Identity", "Appearance", "Personality", "Background", "Abilities", "Relationships", "RP Information"];
-const fieldLabels: Record<string, string> = {
-  name: "Name", nicknames: "Nicknames", age: "Age", pronouns: "Pronouns", species: "Species", universeType: "Universe Type", universeName: "Universe / Fandom", writer: "Writer",
-  height: "Height", build: "Build", hair: "Hair", eyes: "Eyes", features: "Distinguishing Features", faceclaim: "Faceclaim / Reference", artCredit: "Artwork Credit",
-  personalityOverview: "Personality Overview", traits: "Traits", likes: "Likes", dislikes: "Dislikes", fears: "Fears", strengths: "Strengths", flaws: "Flaws",
-  background: "History", abilityCategories: "Ability Categories", abilities: "Abilities", romantic: "Romantic", friends: "Friends", family: "Family", rivals: "Rivals / Enemies",
-  genres: "Genres", availability: "Available for RP", shipping: "Shipping", rpType: "Preferred RP Types", contentTags: "Content Tags", contentNotes: "Content Notes",
-};
-const fieldsBySection: Record<string, string[]> = {
-  Identity: ["nicknames", "age", "pronouns", "species", "universeType", "universeName", "writer"],
-  Appearance: ["height", "build", "hair", "eyes", "features", "faceclaim", "artCredit"],
-  Personality: ["personalityOverview", "traits", "likes", "dislikes", "fears", "strengths", "flaws"],
-  Background: ["background"], Abilities: ["abilityCategories", "abilities"], Relationships: ["romantic", "friends", "family", "rivals"],
-  "RP Information": ["genres", "availability", "shipping", "rpType", "contentTags", "contentNotes"],
-};
 function textValue(value: FieldValue | undefined): string { return Array.isArray(value) ? value.join(", ") : value || ""; }
-function loadPreferences(id: string): Preferences {
-  try {
-    const raw = localStorage.getItem(`alter-profile-view-v1:${id}`);
-    if (!raw) throw new Error("No preferences");
-    const value: unknown = JSON.parse(raw);
-    if (!value || typeof value !== "object") throw new Error("Invalid preferences");
-    const record = value as Record<string, unknown>;
-    const layout: Layout = record.layout === "immersive" || record.layout === "compact" ? record.layout : "classic";
-    return { layout, order: Array.isArray(record.order) ? record.order.filter((x): x is string => typeof x === "string") : [], hidden: Array.isArray(record.hidden) ? record.hidden.filter((x): x is string => typeof x === "string") : [], theme: readTheme(record.theme) };
-  } catch { return { layout: "classic", order: [], hidden: [], theme: { ...defaultTheme } }; }
-}
-export default function ProfilePage({ character, onBack, onEdit, onDelete }: { character: Character; onBack: () => void; onEdit: () => void; onDelete: () => void }) {
+export default function ProfilePage({ syncStatus, favorite, userId, character, onBack, onEdit, onDelete }: { syncStatus?:string; favorite?: React.ReactNode; userId: string; character: Character; onBack: () => void; onEdit: () => void; onDelete: () => void }) {
   const [preferences, setPreferences] = useState<Preferences>(() => loadPreferences(character.id));
   const [customizing, setCustomizing] = useState(false);
   const [message, setMessage] = useState("");
   const [savedThemes, setSavedThemes] = useState<SavedTheme[]>(loadSavedThemes);
   const [themeName, setThemeName] = useState("");
+  type Template = { id: string; name: string; design: Preferences };
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const [templateName, setTemplateName] = useState("");
+  const [templateStatus, setTemplateStatus] = useState("Loading templates…");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void supabase.from("alter_profile_templates").select("id,name,design").eq("user_id", userId).order("created_at").then(({data,error}) => {
+      if (!active) return;
+      if (error) { setTemplateStatus(error.message); return; }
+      setTemplates((data ?? []) as Template[]); setTemplateStatus("");
+    });
+    return () => { active = false; };
+  }, [userId]);
+  async function saveTemplate() {
+    const name = templateName.trim();
+    if (!name || busy) return;
+    setBusy(true);
+    // Only portable built-in section identifiers and presentation settings are copied.
+    const design: Preferences = { layout: preferences.layout, order: orderedIds.filter(id => defaultOrder.includes(id)), hidden: preferences.hidden.filter(id => defaultOrder.includes(id)), theme: {...preferences.theme} };
+    const {data,error} = await supabase.from("alter_profile_templates").insert({user_id:userId,name,design}).select("id,name,design").single();
+    if (error) setTemplateStatus(error.message);
+    else { setTemplates(old => [...old, data as Template]); setTemplateName(""); setTemplateStatus("Template saved to your account."); }
+    setBusy(false);
+  }
+  async function removeTemplate(template: Template) {
+    if (busy || !window.confirm(`Delete “${template.name}”? Existing character designs will remain unchanged.`)) return;
+    setBusy(true);
+    const {error} = await supabase.from("alter_profile_templates").delete().eq("user_id",userId).eq("id",template.id);
+    if (error) setTemplateStatus(error.message);
+    else { setTemplates(old => old.filter(t => t.id !== template.id)); setTemplateStatus("Template deleted."); }
+    setBusy(false);
+  }
+  function applyTemplate(template: Template) {
+    const d = template.design;
+    if (!d || typeof d !== "object") return;
+    const layout: Layout = d.layout === "immersive" || d.layout === "compact" ? d.layout : "classic";
+    const order = Array.isArray(d.order) ? d.order.filter(id => defaultOrder.includes(id)) : [];
+    const hidden = Array.isArray(d.hidden) ? d.hidden.filter(id => defaultOrder.includes(id)) : [];
+    change({layout, order: [...order, ...orderedIds.filter(id => !defaultOrder.includes(id))], hidden: [...hidden, ...preferences.hidden.filter(id => !defaultOrder.includes(id))], theme: readTheme(d.theme)});
+  }
   const sections: Section[] = [
     ...defaultOrder.map((id) => ({ id, label: id, items: fieldsBySection[id].map((key) => ({ label: fieldLabels[key], value: textValue(character.fields[key]) })).filter((item) => item.value.trim()) })),
     ...character.sections.map((section) => ({ id: `custom:${section.id}`, label: section.title || "Custom Section", items: section.content.trim() ? [{ label: "", value: section.content }] : [] })),
@@ -123,12 +129,15 @@ export default function ProfilePage({ character, onBack, onEdit, onDelete }: { c
   const fullBody = textValue(character.fields.fullBodyUrl);
   const banner = useArtworkUrl(textValue(character.fields.bannerUrl));
   return <div className={`alter-profile-page alter-profile-${preferences.layout} alter-profile-themed`} style={themeVars}>
+    {syncStatus&&<p className="alter-cloud-sync-status" role="status">{syncStatus}</p>}
     <div className="alter-profile-toolbar">
       <button type="button" onClick={onBack}>← Character Library</button>
       <div className="alter-profile-toolbar-actions">
-        <button type="button" className={customizing ? "alter-profile-active" : ""} onClick={() => setCustomizing(!customizing)}>{customizing ? "Done Customizing" : "Customize Profile"}</button>
+        <button type="button" className={customizing ? "alter-profile-active" : "profile-primary"} onClick={() => setCustomizing(!customizing)}>{customizing ? "Done Customizing" : "Customize Profile"}</button>
+        <Publish theme={{...preferences.theme,layout:preferences.layout}} artwork={characterArt(character)} key={character.id} kind="character" source={character.id} title={String(character.fields.name||"")} choices={characterExcerpts(character,[],preferences.hidden,orderedIds)}/>
+        {favorite}
         <button type="button" onClick={onEdit}>Edit Character</button>
-        <button type="button" onClick={onDelete}>Delete</button>
+        <button type="button" className="profile-delete" onClick={onDelete}>Delete</button>
       </div>
     </div>
     {customizing && <section className="alter-profile-settings" aria-label="Profile layout settings">
@@ -168,6 +177,20 @@ export default function ProfilePage({ character, onBack, onEdit, onDelete }: { c
             </div>)}
           </div> : <p className="alter-reusable-theme-empty">No saved themes yet. Save your current design to start a library.</p>}
         </div>
+      </div>
+      <div className="alter-reusable-themes">
+        <h4>My Profile Templates</h4>
+        <p>Save the current layout, built-in section arrangement and theme. Character content stays separate.</p>
+        <div className="alter-reusable-theme-save">
+          <label htmlFor="template-name">Template name</label>
+          <input id="template-name" maxLength={60} value={templateName} onChange={e => setTemplateName(e.target.value)} placeholder="e.g. Midnight Archive" />
+          <button type="button" disabled={busy || !templateName.trim()} onClick={() => void saveTemplate()}>Save Current Template</button>
+        </div>
+        {templates.map(t => <div className="alter-reusable-theme-row" key={t.id}>
+          <strong>{t.name}</strong><button type="button" onClick={() => applyTemplate(t)}>Apply</button>
+          <button type="button" disabled={busy} onClick={() => void removeTemplate(t)}>Delete</button>
+        </div>)}
+        <p role="status">{templateStatus || (templates.length ? "Your private cloud template library" : "No templates saved yet.")}</p>
       </div>
       <div className="alter-profile-section-settings">
         {orderedIds.map((id, index) => {

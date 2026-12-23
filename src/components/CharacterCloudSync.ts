@@ -16,7 +16,7 @@ export async function fetchCloudRecords(userId: string): Promise<CloudRecord[]> 
 }
 export async function uploadCloudCharacter(_userId: string, character: CloudCharacter, expectedRevision: number): Promise<number> {
   const { data, error } = await supabase.rpc("alter_save_character", { p_character_id: character.id, p_character_data: character, p_expected_revision: expectedRevision });
-  if (error) throw error;
+  if (error) throw Error(error.message);
   if (typeof data !== "number") throw new Error("Cloud did not confirm save revision.");
   return data;
 }

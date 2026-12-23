@@ -1,0 +1,98 @@
+/* Keep the three journal tabs together regardless of stylesheet load order. */
+.alter-studio nav.studio-shelves {
+  container-type: inline-size;
+}
+.alter-studio nav.studio-shelves > div {
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(max-content, 1fr));
+  overflow-x: auto;
+}
+.alter-studio nav.studio-shelves > div button {
+  white-space: nowrap;
+  font-size: clamp(.78rem, 1.1cqi, .85rem);
+  min-height: 40px;
+  padding: 7px 5px;
+}
+@container (max-width: 1020px) {
+  .alter-studio nav.studio-shelves > div {
+    grid-column: 1 / -1;
+  }
+}
+.rp fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.rp .rp-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  align-items: start;
+}
+.rp p {
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+.rp select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  color: inherit;
+  background: #9278b822;
+  border: 1px solid #9983bf88;
+  border-radius: 10px;
+  font: inherit;
+}
+.rp option {
+  background: #241f32;
+  color: white;
+}
+.rp small {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.rp input,
+.rp textarea {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.rp-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:0 16px}
+.rp-form>input{width:100%}
+.rp-form fieldset{margin-top:18px}
+.rp-form legend,.rp-fields dt{font-weight:650}
+.rp-fields dd{margin:4px 0 14px;white-space:pre-wrap}
+.rp-fields dt{font-size:.85em;opacity:.85}
+
+/* Inline-size containment and auto margins collapse intrinsic grid items.
+   Fill the assigned track while keeping standalone Showcase posts centered. */
+.rp .rp-grid > article.sc-story {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  justify-self: stretch;
+}
+
+/* Linked work opens outside the inquiry grid. */
+body:has(.rp-preview[open]) {overflow:hidden}
+dialog.sc-modal.rp-preview {
+  width:min(1120px,96vw);
+  max-width:96vw;
+  max-height:94dvh;
+  padding:0;
+  overscroll-behavior:contain;
+  color:#f4edff;
+}
+.rp-preview > header {
+  position:sticky;top:0;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:#221e31;padding:10px 16px;font-weight:600;
+}
+.rp-preview > .sc-story {
+  box-sizing:border-box;width:100%;max-width:none;margin:0;
+  padding:clamp(12px,2vw,24px);
+}
+.rp-preview > :is(p,button) {margin:12px 16px}

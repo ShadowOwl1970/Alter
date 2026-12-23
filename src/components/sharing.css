@@ -1,0 +1,8 @@
+.world-invites{margin:16px 0}
+.world-invites summary{cursor:pointer;color:#dcc6ff;padding:12px 0}
+.world-invites .world-actions{margin:12px 0}
+.world-invites .invite-item{display:block;width:100%;margin:6px 0;text-align:left}
+.invite-preview,.invite-ticket{padding:16px;border:1px solid #9777bd66;background:#171421;border-radius:12px;margin:12px 0}
+.invite-preview{max-height:46vh;overflow:auto}
+.world-invites select{font:inherit;color:#fff;background:#302a42;padding:10px;border:1px solid #786590;border-radius:10px;max-width:100%;margin-bottom:12px}
+.world-invites [role=status]{color:#ead7ff}

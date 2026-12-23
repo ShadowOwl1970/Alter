@@ -1,0 +1,196 @@
+.support-ui {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  margin-block: 1rem;
+}
+.support-ui :is(button, input, select, textarea),
+.support-event,
+.support-ui fieldset {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: inherit;
+  font: inherit;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  min-width: 0;
+}
+.support-ui :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+}
+.support-ui label {
+  display: block;
+  margin-block: 0.6rem;
+}
+.support-ui button,
+.support-ui summary {
+  cursor: pointer;
+}
+.support-ui button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.support-ui :focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 2px;
+}
+.support-ui .support-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.support-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 0.5rem;
+}
+.support-ui .support-card {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin-block: 0.65rem;
+}
+.support-ui .support-card p {
+  margin: 0.45rem 0;
+}
+.support-ui small {
+  display: block;
+  margin: 0.3rem 0;
+  opacity: 0.85;
+}
+.support-ui .support-event,
+.support-ui fieldset {
+  margin: 1rem 0;
+}
+.support-event p,
+p.support-event {
+  white-space: pre-wrap;
+}
+.support-ui :is(.note, .support-caution) {
+  border-inline-start: 4px solid #d69538;
+  padding-inline-start: 1rem;
+}
+.support-ui .support-primary {
+  background: #7040b2;
+  color: white;
+  font-weight: 600;
+}
+.support-ui :is(summary, .support-card):hover {
+  border-color: var(--purple);
+  text-decoration: none;
+}
+.support-ui.support-ui {
+  line-height: 1.45;
+  container-type: inline-size;
+}
+.support-ui.support-ui :is(button, input, select, textarea) {
+  padding: .52rem .8rem;
+  line-height: 1.4;
+  min-height: 42px;
+  border-radius: 10px;
+}
+.support-ui.support-ui button.support-card {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: .5rem 1rem;
+  padding: 1rem;
+  border-radius: 14px;
+  white-space: normal;
+  text-decoration: none;
+  transition: background-color .15s, border-color .15s;
+}
+.support-ui .support-state {
+  padding: .2rem .65rem;
+  border-radius: 2rem;
+  background: color-mix(in srgb,var(--purple) 18%,transparent);
+  font-size: .82em;
+}
+.support-ui .support-card :is(.support-preview,small) {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.support-ui .support-preview {opacity:.9}
+.support-ui.support-ui button.support-card:is(:hover,:focus-visible) {
+  background: color-mix(in srgb,var(--purple) 10%,var(--surface-raised));
+  border-color:var(--purple);
+}
+.support-ui.support-ui fieldset {
+  padding: 1rem;
+  margin: 1rem 0;
+  border-radius: 14px;
+  background: color-mix(in srgb,var(--surface-raised) 48%,transparent);
+}
+.support-ui fieldset legend {
+  float: left;
+  width:100%;
+  padding:0;
+  font-weight:700;
+}
+.support-ui fieldset small {clear:both; margin:0 0 .85rem}
+.support-ui fieldset .support-row select {flex:1 1 11rem; margin:0}
+.support-ui fieldset label {margin:.85rem 0 .55rem; font-size:.94em}
+.support-ui fieldset textarea {resize:vertical; font-size:1rem}
+.support-ui fieldset > button {display:block;margin-inline-start:auto}
+.support-ui [role=status]:empty {display:none}
+@container (max-width: 25rem) {
+  .support-ui.support-ui button.support-card {grid-template-columns:1fr;justify-items:start}
+  .support-ui fieldset button {width:100%}
+}
+.alter-app a[href^="mailto:"] {
+  color: #cfbaff;
+  text-underline-offset: .19em;
+  overflow-wrap: anywhere;
+}
+.alter-app[data-appearance="light"] a[href^="mailto:"] {color:#54329e}
+.alter-app a[href^="mailto:"]:hover {text-decoration-thickness:2px}
+.alter-app .support-ui details.support-thread {
+  background:var(--surface-raised);
+  border:1px solid var(--border);
+  border-radius:16px;
+  margin:.8rem 0;
+  padding:0 1rem;
+}
+.alter-app .support-thread > summary {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center;
+  gap:.75rem;
+  padding:1rem 0;
+  list-style:none;
+  font-weight:400;
+}
+.support-thread summary::-webkit-details-marker {display:none}
+.support-thread summary small {margin: .22rem 0 0}
+.support-thread summary b {color:var(--teal)}
+.support-thread summary::after {
+  content:"";
+  width:.48rem;
+  height:.48rem;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+  margin:0 .25rem;
+}
+.support-thread[open] summary::after {transform:rotate(225deg)}
+.support-thread[open] summary {border-bottom:1px solid var(--border)}
+.support-ui details.support-thread article.support-event {
+  border:none;
+  border-inline-start:3px solid var(--purple);
+  border-radius:0;
+  background:transparent;
+  padding:.15rem 0 .15rem 1rem;
+  margin:1.1rem .2rem;
+}
+.support-ui .support-thread article.support-event.status {border-color:var(--teal)}
+.support-ui .support-thread article.support-event p {margin:.5rem 0 0;color:inherit;line-height:1.55}
+.support-thread > button {margin-bottom:1rem}
+@container (max-width: 22rem) {
+  .alter-app .support-thread > summary {grid-template-columns:1fr auto}
+  .support-thread .support-state {grid-row:2;justify-self:start}
+  .support-thread summary::after {grid-column:2;grid-row:1}
+}

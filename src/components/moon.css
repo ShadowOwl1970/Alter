@@ -1,0 +1,284 @@
+.alter-app:has(.moon-nav){
+ --rail:clamp(196px,15.5vw,244px);--bar:70px;--gap:clamp(14px,1.4vw,24px);
+ --glow:linear-gradient(115deg,#6634a7,#9c58d0);--line:1px solid var(--border);
+ display:block;min-height:100dvh;padding-left:var(--rail);
+ background:radial-gradient(ellipse at 85% 0,#874bce17,transparent 52%),var(--background);
+ font-family:Inter,"Segoe UI",system-ui,sans-serif
+}
+.alter-app[data-appearance=dark]:has(.moon-nav){
+ --background:#100e1a;--surface:#1c192c;--surface-raised:#28243b;--text:#faf6ff;--muted:#c0b9d0;--border:#3c3450;--purple:#cd9aff;--active-bg:#412c60
+}
+.moon-nav,.moon-top,.moon-drawer,.moon-main{color:var(--text)}
+.moon-nav{position:fixed;inset:0 auto 0 0;width:var(--rail);overflow:auto;background:linear-gradient(170deg,#8b58dd0a 50%,#7d35c239),var(--surface);border-right:var(--line);padding:0 13px;z-index:41;isolation:isolate}
+.moon-nav:after,.moon-cover:after{content:"";position:absolute;inset:auto 0 0;height:150px;z-index:-1;background:linear-gradient(160deg,transparent 32%,#b26bff33 33%,#7033bb57 49%,transparent 50%),linear-gradient(15deg,#4d218c,transparent 64%);clip-path:polygon(0 28%,15% 35%,43% 52%,63% 54%,100% 36%,100% 100%,0 100%)}
+.moon-nav button,.moon-top button,.moon-home .moon-card>h2 button,.moon-strip button,.moon-close,.moon-profile button{color:inherit;border:0;background:transparent;font:inherit;cursor:pointer}
+.moon-nav .moon-brand{display:flex;align-items:center;gap:6px;height:var(--bar);font:italic bold 32px Georgia,serif;letter-spacing:.02em;padding-left:14px}
+.moon-welcome>span{font:normal 36px Georgia;color:var(--purple);text-shadow:-12px 9px 0 #a56aee55,7px -6px 12px #a56aee80}
+.moon-nav nav{display:grid;gap:4px;margin-top:17px}
+.moon-nav nav button{display:flex;align-items:center;gap:13px;font-weight:530;text-align:left;font-size:15px;padding:12px;border-radius:10px;min-height:44px}
+.moon-nav nav .moon-sub{font-size:14px;padding:7px 8px 7px 34px;min-height:36px;color:var(--muted)}
+.moon-sub svg{width:17px}
+.moon-nav nav button:nth-child(7){margin-top:16px}
+.moon-nav svg,.moon-card h2 svg,.moon-main h1 svg{color:var(--purple);flex-shrink:0}
+.moon-nav nav button:hover,.moon-results button:hover,.moon-profile button:hover{background:var(--surface-raised)}
+.moon-nav nav button[aria-current]{background:var(--glow);color:white;box-shadow:inset 0 0 0 1px #d596ff77,0 3px 16px #9e48ee29}
+.moon-nav [aria-current] svg{color:white}
+.moon-nav .msg-count{margin-left:auto}
+.moon-top{height:var(--bar);background:color-mix(in srgb,var(--surface) 94%,transparent);position:sticky;top:0;z-index:35;display:flex;align-items:center;gap:12px;padding:0 var(--gap);border-bottom:var(--line)}
+.moon-search,.moon-actions,.moon-id,.moon-welcome,.moon-card h2,.moon-strip{display:flex;gap:12px;align-items:center;min-width:0}
+.moon-search{background:var(--surface-raised);border:var(--line);border-radius:28px;color:var(--muted);padding:0 14px;width:min(52%,600px);position:relative}
+.moon-search:focus-within{outline:2px solid var(--purple)}
+.moon-search input[type=search]{padding:10px 0;width:100%;min-width:0;border:0;outline:none!important;background:transparent;color:var(--text);font-size:15px}
+.moon-search input::placeholder{color:var(--muted)}
+.moon-search kbd{white-space:nowrap;font:12px system-ui;border:var(--line);border-radius:6px;padding:2px 6px}
+.moon-results{position:absolute;top:115%;left:0;width:max(100%,235px);background:var(--surface);box-shadow:0 12px 35px #0005;padding:8px;border:var(--line);border-radius:14px;max-height:60dvh;overflow:auto}
+.moon-results button,.moon-profile button{display:flex;justify-content:space-between;width:100%;padding:12px;gap:10px;border-radius:10px;overflow-wrap:anywhere;text-align:left}
+.moon-actions{margin-left:auto;flex-shrink:0}
+.alter-app .moon-actions .profile-avatar{display:grid;place-items:center;color:var(--text);width:42px;height:42px;background:var(--surface-raised);border:var(--line);border-radius:50%;padding:0}
+.moon-top .moon-menu,.moon-scrim{display:none}
+.moon-main{padding:var(--gap);max-width:1680px;margin:auto;min-width:0;container:main / inline-size}
+.moon-welcome{gap:18px;padding:0 8px}
+.moon-main h1,.moon-welcome h1,.moon-drawer h1{margin:0;font:bold clamp(26px,2.5vw,40px)/1.2 Georgia,serif;overflow-wrap:anywhere}
+.moon-welcome em{font-style:normal;color:var(--purple)}
+.moon-welcome p,.moon-card p,.moon-card small{color:var(--muted);line-height:1.5;margin:4px 0}
+.moon-home{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr)}
+.moon-pairs{display:grid;gap:var(--gap);grid-template-columns:repeat(2,minmax(0,1fr))}
+.moon-card,.moon-main .character-tile,.moon-main .world-grid .world-sheet,.moon-main .showcase-tiles .showcase-tile{
+ min-width:0;background:linear-gradient(130deg,#925bc30c,transparent),var(--surface);border:var(--line);border-radius:17px;padding:clamp(14px,1.3vw,22px);box-shadow:0 5px 12px #00000012
+}
+.moon-card h2,.moon-profile h2{font:600 clamp(18px,1.45vw,24px)/1.3 Georgia,serif;margin:0 0 14px;color:var(--text);gap:9px}
+.moon-home .moon-card>h2 button{margin-left:auto;white-space:nowrap;font:600 13px system-ui;color:var(--purple);padding:5px 0}
+.moon-home .moon-card>h2 button:hover{text-decoration:underline}
+.moon-strip{gap:2%;overflow:auto;padding:3px}
+.moon-strip button{flex:0 0 18%;aspect-ratio:1;border-radius:14px;background:linear-gradient(140deg,#9973df44,#4f289944),var(--surface-raised);border:var(--line);font:28px Georgia;overflow:hidden;padding:0}
+.moon-strip img{width:100%;height:100%;display:block;object-fit:cover}
+.moon-strip .moon-add{flex-basis:12%;aspect-ratio:2/3;background:var(--surface-raised);border:1px dashed var(--purple)}
+.moon-strip button:hover,.moon-main .character-tile:hover,.moon-main .showcase-tile:hover,.moon-main .world-grid .world-sheet:hover{border-color:var(--purple);box-shadow:0 0 14px #9954ee24}
+.moon-match{background:radial-gradient(circle at 80% 70%,#9048c644,transparent 55%),var(--surface);position:relative;isolation:isolate}
+.moon-match p{max-width:68%;margin:14px 0 18px}
+.moon-match>button,.moon-profile button:last-child{background:linear-gradient(100deg,#b786ff,#d79cff);color:#211134;border:0;border-radius:30px;padding:10px 28px;font-weight:700;cursor:pointer}
+.moon-match>span{position:absolute;right:7%;top:43%;width:21%;aspect-ratio:1;display:grid;place-items:center;transform:rotate(45deg) skew(-6deg,-6deg);border:1px solid #dfbfff;border-radius:24%;background:linear-gradient(130deg,#955bec,#472578);box-shadow:6px 6px #442366,8px 8px #9f56dc,14px 14px #492575,16px 16px #a363f0,10px 10px 30px #8439f488;z-index:-1}
+.moon-match>span svg{width:54%;height:54%;transform:rotate(-45deg);color:white}
+.moon-recent .sc .chat-room{padding:6px;background:none;border:0;border-radius:6px;min-width:0;display:block;text-align:left;width:100%;margin:0;font-size:14px}
+.moon-recent .chat-room:hover{background:var(--surface-raised)}
+.moon-recent .chat-room>*{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.moon-recent .conversations{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+.moon-main .showcase-tiles{display:block;columns:4;column-gap:14px}
+.moon-main .showcase-tiles .showcase-tile{display:block;break-inside:avoid;width:100%;padding:0;overflow:hidden;margin:0 0 14px;text-align:left}
+.moon-main .showcase-tile .tile-preview{display:block;aspect-ratio:auto;height:auto;min-height:0;background:var(--surface-raised);overflow-wrap:anywhere}
+.moon-main .tile-preview span{display:block;padding:16px;line-height:1.55}
+.moon-main .tile-preview img{display:block;width:100%;max-height:300px;object-fit:cover;height:auto}
+.moon-main .showcase-tile :is(strong,small){display:block;padding:7px 14px;margin:0}
+.moon-main .showcase-tile small{padding:0 14px 12px;color:var(--muted)}
+.moon-show .feed-filter,.moon-show .feed-categories:not(:has(.feed-status+button)),.moon-main .page-heading .eyebrow,.moon-main .alter-eyebrow,.moon-drawer .eyebrow{display:none}
+.moon-main .dashboard-card:has(>.creative-feed){padding:0;background:none;border:0}
+.moon-main .alter-library-grid,.moon-main .world-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.moon-main .world-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.moon-main .character-tile{padding:0;overflow:hidden}
+.moon-main .character-tile .alter-library-card{display:block;width:100%;background:none;color:inherit;border:0;padding:0;text-align:left}
+.moon-main .character-tile .alter-library-art,.moon-main .world-grid .world-portrait{width:100%;height:auto;aspect-ratio:1.85;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,#582c82,#282245);color:#dfbbff;padding:0}
+.moon-main .alter-library-art img,.moon-main .world-grid .world-portrait img{width:100%;height:100%;object-fit:cover;object-position:center 30%;min-height:0}
+.moon-main .alter-library-info{padding:14px}
+.moon-main .alter-library-info h3,.moon-main .world-sheet h3{font:600 21px Georgia;margin:0 0 6px}
+.moon-main .page-heading{margin-bottom:16px}
+.moon-main .sc-tools button[aria-pressed=true]{background:var(--glow);color:white}
+.moon-main .conversations .chat-room{background:var(--surface);color:var(--text);border:var(--line);border-radius:14px}
+.moon-main .conversations .chat-room:hover{background:var(--surface-raised)}
+.alter-app:has(.moon-nav){--drawer:min(375px,100vw)}
+.moon-drawer{
+ position:fixed;inset:var(--bar) 0 0 auto;margin:0;max-width:100vw;width:var(--drawer);height:calc(100dvh - var(--bar));max-height:none;overflow:auto;overscroll-behavior:contain;background:var(--surface);padding:20px;z-index:37;border:0;border-left:var(--line);border-radius:0;box-shadow:-8px 0 34px #0805181f;color:var(--text);overflow-wrap:anywhere
+}
+.moon-actions dialog[aria-label=Activity]::backdrop{background:#0a031218}
+.moon-close{position:sticky;top:0;float:right;z-index:4;background:var(--surface-raised);border-radius:50%;width:36px;height:36px;font-size:24px}
+.moon-drawer .settings-hub{max-width:100%;padding:0;margin:0}
+.moon-drawer .settings-layout{display:block;min-width:0}
+.moon-drawer .settings-layout>nav{position:static;padding:0}
+.moon-drawer .settings-links{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.moon-drawer .settings-links button{width:auto;font-size:14px;padding:8px 10px}
+.moon-drawer .settings-pane{padding:14px;min-width:0}
+.moon-drawer :is(input,select,textarea){min-width:0;max-width:100%}
+.moon-profile h2{margin-block:6px 22px}
+.moon-cover{height:120px;border-radius:14px;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 75% 35%,#fff4fc 0 9%,#bc7ae080 10%,transparent 31%),linear-gradient(170deg,#2a1749,#9952b7 70%,#351658)}
+.moon-id{margin:-24px 0 26px 14px;isolation:isolate}
+.moon-id h3{margin:34px 0 0}
+.moon-id :is(img,svg){height:76px;width:76px;object-fit:cover;border:3px solid var(--purple);border-radius:50%;background:var(--surface-raised)}
+.moon-profile button:last-child{margin-top:20px;justify-content:center}
+@media(min-width:1150px){
+ .alter-app:has(.moon-drawer,.moon-actions .moon-drawer) .moon-main{margin-right:var(--drawer)}
+}
+@container main (max-width:970px){
+ .moon-main .alter-library-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .moon-main .world-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .moon-main .showcase-tiles{columns:3}
+}
+@container main (max-width:760px){
+ .moon-pairs{grid-template-columns:minmax(0,1fr)}
+ .moon-main .alter-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .moon-main .showcase-tiles{columns:2}
+}
+@container main (max-width:510px){
+ .moon-main .world-grid,.moon-main .alter-library-grid{grid-template-columns:minmax(0,1fr)}
+ .moon-main .showcase-tiles{columns:1}
+ .moon-show h2{flex-wrap:wrap}
+ .moon-show h2 button{margin-left:0}
+}
+@media(max-width:900px){
+ .alter-app:has(.moon-nav){--rail:0px;--bar:60px;--gap:12px}
+ .moon-nav{width:min(255px,83vw);display:none}
+ .moon-nav[data-open=true],.moon-top .moon-menu,.moon-scrim{display:block}
+ .moon-menu{font-size:22px!important;padding:4px}
+ .moon-scrim{position:fixed;inset:0;z-index:40;background:#040313aa;border:0}
+ .moon-top,.moon-actions,.moon-search{gap:6px}
+ .moon-search{padding:0 8px;width:100%}
+ .moon-search kbd,.moon-search>svg{display:none}
+ .moon-search input[type=search]{font-size:16px}
+ .alter-app .moon-actions .profile-avatar{width:36px;height:36px}
+ .moon-actions .profile-avatar img{max-width:100%;max-height:34px}
+ .moon-drawer{padding:14px}
+}
+.moon-sync{margin-left:auto;font-size:14px;color:var(--muted);max-width:45%}
+.moon-sync summary{background:var(--surface-raised);border:var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+.moon-main .alter-studio-header h2{font:600 32px Georgia;color:var(--text)}
+.moon-main .alter-studio-header p{color:var(--muted)}
+.moon-main .alter-library-card .alter-library-info{color:var(--text);background:var(--surface)}
+.moon-main .alter-library-info p{color:var(--muted)}
+.alter-app[data-contrast=true][data-appearance=dark]:has(.moon-nav){--border:#9792a5;--muted:#f1ecff;--text:white;--surface:#121018;--surface-raised:#231e2e}
+.alter-app:has(.moon-nav):has(.room-columns){display:flex;flex-direction:column;min-height:0;height:var(--room-height,100dvh);overflow:hidden}
+.alter-app:has(.room-columns) .moon-top{flex:none}
+.alter-app:has(.room-columns) .moon-main{display:flex;flex-direction:column;flex:1;min-height:0;padding-block:8px;margin-left:0;margin-right:0;max-width:none}
+.moon-rooms{display:none}
+@container main (min-width:1040px){
+ .moon-main .conversations:has(>.moon-rooms){position:relative;padding-left:calc(24% + 16px)}
+ .moon-rooms{display:block;position:absolute;inset:0 auto 0 0;width:24%;overflow:auto;background:var(--surface);border:var(--line);border-radius:15px;padding:12px}
+ .moon-rooms h2{font:600 24px Georgia;margin:0 0 12px}
+ .moon-rooms input{width:100%;min-width:0}
+ .moon-rooms .chat-room{grid-template-columns:minmax(0,1fr);padding:10px}
+ .moon-rooms .chat-room[aria-current]{background:var(--active-bg);border-color:var(--purple)}
+}
+@media(min-width:1150px){
+ .alter-app:has(.room-columns):has(.moon-drawer,.moon-actions .moon-drawer) .moon-main{margin-right:var(--drawer)}
+}
+@container main (max-width:580px){
+ .moon-welcome{flex-wrap:wrap;gap:6px}
+ .moon-welcome>span{display:none}
+ .moon-sync{margin:0;max-width:100%}
+ .moon-sync summary{padding:4px 10px}
+}
+.moon-main .sc .showcase-tiles .showcase-tile{display:block;background:var(--surface);border:var(--line);color:var(--text)}
+.moon-main .sc .showcase-tiles .showcase-tile:hover{border-color:var(--purple)}
+.moon-main .tile-preview span{color:var(--text);margin:0}
+.moon-actions .profile-avatar[aria-expanded=true]{outline:2px solid var(--purple)}
+.moon-actions .activity-bell{position:relative}
+.moon-nav nav .moon-sub[aria-current]{color:white}
+.moon-main .alter-creator-nav{top:calc(var(--bar) + 10px)}
+.moon-main .moon-card h2 button:focus-visible,.moon-nav button:focus-visible,.moon-drawer button:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+
+/* Shared navigation and drawers */
+.studio-label{display:flex;align-items:center;gap:13px;margin:8px 12px 3px;font:600 15px system-ui;color:var(--muted)}
+.moon-nav .studio-label svg{color:var(--muted)}
+.moon-search .filter-toggle{font:600 13px system-ui;background:var(--active-bg);padding:6px 12px;border-radius:16px;color:var(--text)}
+.moon-main .moon-match{overflow:hidden;min-height:182px;container-type:inline-size}
+.moon-main .moon-match>span{width:min(19%,88px);height:auto;right:8%;top:auto;bottom:25%}
+.moon-match>button{max-width:65%;padding:10px 18px}
+@container(max-width:310px){.moon-match>span{display:none}.moon-match p,.moon-match>button{max-width:100%}}
+.alter-app .moon-drawer{width:min(375px,100vw);padding:18px;scrollbar-width:thin;white-space:normal;display:block;min-width:0}
+.moon-drawer :is(h2,.settings-hub h2){font:600 24px/1.25 Georgia,serif;margin:8px 0 18px;color:var(--text)}
+.moon-drawer .settings-hub h3{font:600 15px/1.4 system-ui;color:var(--purple);margin:22px 0 8px}
+.moon-drawer .settings-hub nav{display:block;position:static;background:transparent;border:0;padding:0;max-height:none}
+.moon-drawer .settings-hub input[type=search],.world-menu input,.moon-rooms input{width:100%;padding:11px;border:var(--line);border-radius:10px;color:var(--text);background:var(--surface-raised);font:inherit}
+.moon-drawer .pref-link{display:flex;align-items:center;gap:8px;width:100%;padding:12px 8px;font:500 15px system-ui;background:none;border:0;border-bottom:var(--line);text-align:left;color:var(--text);cursor:pointer}
+.moon-drawer .pref-link:hover,.moon-drawer .pref-link:focus-visible{background:var(--surface-raised)}
+.pref-link span{font-size:20px;margin-left:auto;color:var(--purple)}
+.moon-drawer .pref-body,.moon-drawer .settings-options,.moon-drawer .storage-actions{display:flex;flex-direction:column;gap:10px;min-width:0}
+.moon-drawer .pref-body :is(button,input,textarea,fieldset,select,article,section){max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.moon-drawer .pref-body .settings-option{width:100%;text-align:left}
+.moon-drawer .storage-stats{grid-template-columns:1fr}
+.moon-drawer .setting-toggle{display:flex;justify-content:space-between}
+.moon-drawer.alter-activity button{background:var(--surface-raised);border:var(--line);border-radius:10px;font:inherit;padding:10px;color:var(--text);text-align:left;max-width:100%;white-space:normal}
+.moon-drawer.alter-activity button[aria-pressed=true]{background:var(--glow);color:white}
+.moon-drawer.alter-activity small{color:var(--muted)}
+.profile-reader .showcase-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.profile-reader :is(.so-profile,.sc,.showcase-tile,.creative-feed,.sc-tools){min-width:0;max-width:100%;overflow-wrap:anywhere}
+.profile-reader .so-profile~:is(.feed-filter,.feed-categories){display:none}
+.profile-reader .sc-tools{flex-wrap:wrap}
+.profile-reader img{max-width:100%}
+.moon-main .feed-filter{scroll-margin-top:90px}
+.moon-main .world-inbox{display:grid;grid-template-columns:clamp(155px,21%,275px) minmax(0,1fr);height:calc(100dvh - var(--bar) - var(--gap) * 2);gap:12px}
+.moon-main .world-menu,.world-pane .world-inline{border-radius:16px;border:var(--line);background:var(--surface);padding:12px;min-height:0;min-width:0;overflow:auto;margin:0}
+.world-menu h2,.moon-rooms h2{font:600 21px Georgia;margin:4px 0 14px}
+.world-menu input{margin-bottom:12px}
+.world-pane{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+.world-pane>button{align-self:flex-start}
+.world-pane .world-inline{flex:1;padding:0}
+.world-pane .wr-main{min-width:0}
+.world-inline input[hidden]{display:none!important}
+.moon-main .world-menu .chat-room,.moon-main .moon-rooms .chat-room{display:flex;flex-direction:column;gap:4px;align-items:stretch;padding:12px 10px;margin:3px 0;background:none;border:0;border-bottom:var(--line);color:var(--text);font-size:14px;border-radius:10px}
+.moon-main :is(.world-menu,.moon-rooms) .chat-room[aria-current=true]{background:var(--active-bg);box-shadow:inset 3px 0 var(--purple)}
+.moon-main .chat-room strong{display:flex;gap:9px;align-items:center}
+.moon-main .chat-room :is(.room-initial,.room-thumb){display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--glow);color:white;object-fit:cover;font-size:16px}
+@container main (min-width:790px){
+ .moon-main .conversations:has(>.moon-rooms){position:relative;padding-left:calc(26% + 14px)}
+ .moon-main .moon-rooms{display:block;position:absolute;inset:0 auto 0 0;width:26%;overflow:auto;background:var(--surface);border:var(--line);border-radius:15px;padding:10px}
+}
+@container main (max-width:1050px){
+ .world-pane .wr-layout{flex-direction:column}
+ .world-pane .wr-rail{flex:0 0 auto;max-height:22dvh}
+ .world-pane .wr-rail nav,.world-pane .wr-rail nav section{display:flex;gap:6px;white-space:nowrap;overflow:auto;align-items:center}
+ .world-pane .wr-rail nav>*{flex-shrink:0}
+ .world-pane .wr-shell,.world-pane .wr-main{padding:6px}
+}
+@container main (max-width:740px){
+ .moon-main .world-inbox{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+ .moon-main .world-menu{display:flex;gap:6px;overflow-x:auto;padding:4px}
+ .moon-main .world-menu h2,.moon-main .world-menu input{display:none}
+ .moon-main .world-menu .chat-room{width:auto;white-space:nowrap;flex:none;padding:7px 12px}
+ .world-menu .chat-room small{display:none}
+}
+.profile-reader .cp-public .cp-author{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px}
+.profile-reader .cp-public .cp-photo{width:70px}
+.profile-reader .cp-public .cp-author>div{display:contents}
+.profile-reader .cp-public .cp-name{align-self:center;display:grid;gap:4px}
+.profile-reader .cp-public .cp-author>div>:not(.cp-name){grid-column:1/-1;margin:0}
+.profile-reader .cp-public .cp-actions:empty{display:none}
+.profile-reader .sc .cp-public .cp-name h2{font-size:1.25rem}
+.profile-reader .so-profile{padding:8px}
+.profile-reader .cp-public .cp-counts{font-size:14px}
+.moon-home .moon-recent .sc .chat-room{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;border:0;border-radius:8px;padding:6px}
+.moon-home .moon-recent .chat-room strong{grid-row:span 2}
+.moon-home .moon-recent .chat-room>span{grid-column:2;text-align:right;font-size:12px}
+.moon-home .moon-recent .chat-room small{text-align:right;font-size:11px}
+.moon-home .moon-match>span{right:9%;top:50%;bottom:auto;transform:translateY(-42%) rotate(45deg) skew(-6deg,-6deg)}
+@container main (max-width:560px){.moon-home .moon-recent .chat-room small{max-width:112px}}
+.moon-main .moon-rooms .chat-room:hover,.moon-main .world-menu .chat-room:hover{background:var(--surface-raised)}
+
+.moon-brand img,.moon-mobile-brand img{display:block;object-fit:contain;flex:none}
+.moon-top .moon-mobile-brand{display:none}
+@media(max-width:900px){
+ .moon-top .moon-mobile-brand{display:grid;place-items:center;padding:0;flex:none;min-height:42px}
+ .moon-top .moon-search{min-width:0}
+}
+@media(max-width:420px){
+ .moon-top .moon-mobile-brand img{width:31px;height:31px}
+ .moon-top .moon-search:focus-within{position:absolute;inset:7px 10px;width:auto;z-index:3;background:var(--surface)}
+}
+
+/* Keep the empty inbox as wide as its dashboard card. */
+.moon-recent .conversations > .sc-story {
+  width: 100%;
+  box-sizing: border-box;
+  container-type: normal;
+  margin: 0;
+  max-width: none;
+  padding: 16px;
+  text-align: center;
+  overflow-wrap: normal;
+}
+.moon-recent .conversations > .sc-story h2 {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+.moon-recent .conversations > .sc-story p {
+  margin: 0;
+  line-height: 1.5;
+}

@@ -1,0 +1,24 @@
+.worlds fieldset.wa-editor{padding:0;border:none;margin:0;min-inline-size:0}
+.worlds .wa-input input[hidden]{display:none}
+.wa-input{padding:12px 0;border-bottom:1px solid #9883bd45}
+.wa-input summary,.wa-section summary{cursor:pointer;color:#dbc8f9;padding:10px 0}
+.wa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:16px}
+.wa-art{margin:14px 0;min-width:0}
+.worlds button.wa-open{position:relative;display:block;overflow:hidden;border:0;width:100%;padding:0;border-radius:14px;background:#12101b}
+.wa-open img{display:block;width:100%;max-height:330px;object-fit:contain}
+.wa-cover .wa-open img{height:clamp(144px,22cqw,260px);object-fit:cover;object-position:center}
+.wa-open>span:last-child{position:absolute;right:10px;bottom:10px;font-size:.8rem;padding:6px 10px;background:#120d20de;color:white;border-radius:10px}
+.wa-art figcaption{color:#d1c1ed;padding-top:6px;font-size:.9rem}
+.wa-card{display:block;width:100%;height:clamp(136px,20cqw,240px);object-fit:cover;border-radius:12px;overflow:hidden;margin-bottom:14px}
+.wa-card img,.wa-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.wa-avatar{display:inline-flex;width:42px;height:42px;flex:none;overflow:hidden;border-radius:50%;align-items:center;justify-content:center;background:#493562;color:#f2e7ff}
+.wa-avatar .wa-fallback{font-size:10px}
+.worlds .wa-person{display:inline-flex;align-items:center;gap:10px;padding:6px 12px 6px 6px}
+.wa-fallback{display:block;min-height:70px;padding:16px}
+.wa-dialog{background:#191524;color:#f4eaff;padding:14px;border-radius:14px;border:1px solid #9274ae;width:94vw;max-width:94vw;max-height:94dvh;box-sizing:border-box}
+.wa-dialog::backdrop{background:#06050bda}
+.wa-dialog strong{margin-right:auto}
+.wa-scroll{height:68dvh;overflow:auto;margin-top:10px;background:#0f0c16;overscroll-behavior:contain}
+.wa-scroll img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+.wa-gallery .wa-input:last-child{border:none}
+.wa-cover,.world-grid .world-sheet{container-type:inline-size}

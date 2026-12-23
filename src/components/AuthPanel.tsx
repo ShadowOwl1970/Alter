@@ -77,7 +77,7 @@ export default function AuthPanel() {
     <main className="alter-auth-shell">
       <section className="alter-auth-card" aria-label="Alter account access">
         <img className="alter-auth-logo" src={import.meta.env.BASE_URL+"images/alter-logo.png"} alt="Alter logo" />
-        <p className="alter-auth-kicker">ALTER · BETA 2.0.8</p>
+        <p className="alter-auth-kicker">ALTER · BETA 2.0.10</p>
         <h1>{mode === "signin" ? "Welcome back" : "Create your account"}</h1>
         <p className="alter-auth-subtitle">Crossroads early access · 16+ · New testers, open Alter in Root to join.</p>
         <form onSubmit={submit}>

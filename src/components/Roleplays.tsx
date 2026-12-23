@@ -196,6 +196,7 @@ export default function Roleplays({
   const [choices, choose] = useState<Choice[]>([]);
   const [draft, edit] = useState<Draft>();
   const [asking, ask] = useState<Item>();
+  const [confirmId, setConfirmId] = useState<string>();
   const [busy, wait] = useState(false);
   const [notice, notify] = useState("");
   const task =
@@ -226,6 +227,7 @@ export default function Roleplays({
     };
   }, [task, format, query, sort, offset, version]);
   function refresh() {
+    setConfirmId(undefined);
     set(undefined);
     fail("");
     reload((n) => n + 1);
@@ -477,7 +479,7 @@ export default function Roleplays({
             <div className="rp-grid">
               {prioritizeRequest(rows,target).slice(0, task === "browse" ? 24 : rows.length).map((i) => (
                 <article className="sc-story" key={i.id} style={target===i.id?{outline:"2px solid var(--purple)"}:undefined}>
-                  {target===i.id&&<small>From your notifications</small>}
+                  {target===i.id&&<small style={{display:"block"}}>From your notifications</small>}
                   <small>
                     {[i.characterRequest&&"Showcase",i.note&&i.format,task!=="templates"&&(statuses[i.state]??i.state)]
                       .filter(Boolean)
@@ -576,33 +578,36 @@ export default function Roleplays({
                         i.available ? (
                           <>
                             {["Group","World"].includes(i.format)&&<small>Accepting gives this writer access to the shared room and its history.</small>}
-                            <button
-                              className="sc-main"
-                              onClick={() =>
-                                (i.format !== "1x1" ||
-                                  confirm(
-                                    i.characterRequest ? "Accept this request and open a private chat?" : "Accept this writer, close the inquiry and decline other pending requests?",
-                                  )) &&
-                                send(
-                                  "respond",
-                                  { id: i.id, state: "accepted" },
-                                  "Accepted. Open the conversation in Messages.",
-                                )
-                              }
-                            >
-                              Accept
-                            </button>
-                            <button
-                              onClick={() =>
-                                send(
-                                  "respond",
-                                  { id: i.id, state: "declined" },
-                                  "Declined.",
-                                )
-                              }
-                            >
-                              Decline
-                            </button>
+                            {i.format === "1x1" && confirmId === i.id ? (
+                              <div role="group" aria-label="Confirm acceptance" style={{width:"100%"}}>
+                                <p>{i.characterRequest
+                                  ? "Accept this request and open a private chat?"
+                                  : "Accept this writer, close the inquiry and decline other pending requests?"}</p>
+                                {error && <p role="alert">{error}</p>}
+                                <div className="sc-tools">
+                                  <button type="button" className="sc-main" disabled={busy}
+                                    onClick={() => send("respond", { id: i.id, state: "accepted" }, "Accepted. Open the conversation in Messages.")}>
+                                    {busy ? "Accepting…" : "Confirm accept"}
+                                  </button>
+                                  <button type="button" disabled={busy} onClick={() => setConfirmId(undefined)}>Cancel</button>
+                                </div>
+                              </div>
+                            ) : (
+                              <>
+                                <button type="button" className="sc-main" disabled={busy}
+                                  onClick={() => {
+                                    if (i.format === "1x1") {
+                                      fail("");
+                                      notify("");
+                                      setConfirmId(i.id);
+                                    } else {
+                                      void send("respond", { id: i.id, state: "accepted" }, "Accepted. Open the conversation in Messages.");
+                                    }
+                                  }}>Accept</button>
+                                <button type="button" disabled={busy}
+                                  onClick={() => send("respond", { id: i.id, state: "declined" }, "Declined.")}>Decline</button>
+                              </>
+                            )}
                           </>
                         ) : (
                           <span>Inquiry closed</span>

@@ -1,5 +1,5 @@
-import {betaAccess} from "./crossroadsAccess"
-import { useState, useRef, useEffect, type ReactNode } from "react";
+
+import { useState, useRef, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import "./beta.css";
 const configured = String(import.meta.env.VITE_ALTER_SUPPORT_EMAIL ?? "").trim();
@@ -18,7 +18,7 @@ export function Policies() {
     <div className="beta-policies">
       <details>
         <summary>Privacy policy · Draft</summary>
-        <p>Alter 2.0 · Crossroads early access · December 19, 2026</p>
+        <p>Alter 2.0 · December 25, 2026</p>
         <p>
           This draft describes the beta as built. The retention schedule still needs review.
         </p>
@@ -64,10 +64,10 @@ export function Policies() {
         <p>
           Alter is for writers aged 16 and over. Use your own account and share
           only work you have permission to share. Verify your email and
-          respect other testers’ boundaries.
+          respect other writers’ boundaries.
         </p>
         <p>
-          Crossroads is the community server hosting Alter’s early access. Alter is in testing and will receive frequent updates before full release. Features may change and test data may be
+          Alter is in testing and will receive frequent updates before full release. Features may change and test data may be
           reset. Keep copies of important creations. Feedback is optional. Use
           the reporting tools for safety concerns.
         </p>
@@ -87,88 +87,6 @@ export function Policies() {
         </p>
       </details>
     </div>
-  );
-}
-
-export function BetaGate({
-  user,
-  children,
-}: {
-  user: string;
-  children: ReactNode;
-}) {
-  const [state, set] = useState("checking");
-  const [retry, recheck] = useState(0);
-  useEffect(() => {
-    let live = true;
-    let checking = false;
-    async function verify() {
-      if (checking) return;
-      checking = true;
-      try {
-        const { data, error } = await supabase.rpc("alter_beta_api", {
-          task: "status",
-          options: {},
-        });
-        if (!live) return;
-        set(betaAccess(data,error,import.meta.env.VITE_CROSSROADS_CLOSED==="true"));
-      } catch {
-        if (live) set("error");
-      } finally {
-        checking = false;
-      }
-    }
-    void verify();
-    const timer = setInterval(() => {
-      if (!document.hidden) void verify();
-    }, 60000);
-    window.addEventListener("focus", verify);
-    return () => {
-      live = false;
-      clearInterval(timer);
-      window.removeEventListener("focus", verify);
-    };
-  }, [user, retry]);
-  if (state === "ready") return children;
-  return (
-    <main className="alter-auth-shell">
-      <section className="alter-auth-card">
-        <p className="alter-auth-kicker">CROSSROADS · EARLY ACCESS</p>
-        <h1>
-          {state === "checking"
-            ? "Checking access…"
-            : state === "locked"
-              ? "Check early access"
-              : "Connection unavailable"}
-        </h1>
-        {state !== "checking" && (
-          <>
-            <p role="status">
-              {state === "locked"
-                ? "This browser session needs web access. Crossroads testers can continue in Root by opening the test server and selecting Alter 2.0."
-                : "Check your connection and try again. If this continues, contact support."}
-            </p>
-            <button
-              className="alter-auth-submit"
-              onClick={() => {
-                set("checking");
-                recheck((n) => n + 1);
-              }}
-            >
-              Check again
-            </button>
-            <button
-              className="alter-auth-switch"
-              onClick={() => void supabase.auth.signOut({ scope: "local" })}
-            >
-              Sign out
-            </button>
-            <Contact topic="Early access" />
-            <Policies />
-          </>
-        )}
-      </section>
-    </main>
   );
 }
 

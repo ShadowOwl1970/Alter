@@ -3,7 +3,7 @@ import {requestDestination} from "./components/requestRouting"
 import {useSupport} from "./components/Support"
 import SettingsHub from "./components/SettingsHub"
 import TemplateSyncStatus from "./components/TemplateSyncStatus"
-import {BetaGate} from "./components/Beta"
+
 import Activity from "./components/Activity"
 import {Counts,total,useUnread} from "./components/useUnread"
 const WorldSharing=lazy(()=>import("./components/WorldSharing"))
@@ -91,7 +91,7 @@ function App({proxyManager}:{proxyManager?:React.ReactNode}={}){
     return <AuthPanel />;
   }
 
-  return <BetaGate key={session.user.id} user={session.user.id}><Workspace session={session} proxyManager={proxyManager}/></BetaGate>
+  return <Workspace key={session.user.id} session={session} proxyManager={proxyManager}/>
 }
 function Workspace({session,proxyManager}:{session:Session;proxyManager?:React.ReactNode}){
  const support=useSupport()

@@ -38,31 +38,11 @@ export async function uploadCharacterArtwork(characterId: string, kind: ArtworkK
   return path;
 }
 
-const loading = new Map<string,Promise<string>>()
-async function loadPrivateImage(path:string){
-  const {data,error}=await supabase.storage.from(BUCKET).download(path)
-  if(error||!data)throw error??Error("Artwork unavailable")
-  if(!/^image\/(png|jpeg|webp|gif)$/i.test(data.type))throw Error("Unsupported image format")
-  return new Promise<string>((resolve,reject)=>{
-    const reader=new FileReader()
-    reader.onload=()=>resolve(String(reader.result))
-    reader.onerror=()=>reject(Error("Artwork could not be read"))
-    reader.readAsDataURL(data)
-  })
-}
 
 /** Signed URLs expire. Generate a fresh one when a private image needs to be displayed. */
 export async function getCharacterArtworkUrl(path: string): Promise<string> {
-  const userId = "alterRootFetch" in window ? (await supabase.auth.getSession()).data.session?.user.id : await currentUserId();
+  const userId = await currentUserId();
   if (!userId || !path.startsWith(`${userId}/`)) throw new Error("This artwork belongs to another account.");
-  if("alterRootFetch" in window){
-    let pending=loading.get(path)
-    if(!pending){
-      pending=loadPrivateImage(path).finally(()=>loading.delete(path))
-      loading.set(path,pending)
-    }
-    return pending
-  }
   const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600);
   if (error || !data?.signedUrl) throw error ?? new Error("Could not load artwork.");
   return data.signedUrl;

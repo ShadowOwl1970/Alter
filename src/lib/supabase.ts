@@ -7,4 +7,4 @@ if (!supabaseUrl || !supabaseKey) {
     throw new Error("Supabase environment variables are missing.");
 }
 
-export const supabase = createClient(supabaseUrl, supabaseKey, {global:{fetch:(window as Window & {alterRootFetch?:typeof fetch}).alterRootFetch}});
+export const supabase = createClient(supabaseUrl, supabaseKey);

@@ -16,7 +16,6 @@ const icons={
  Templates:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
  Showcase:"M3 4h18v16H3z M3 16l6-6 5 5 3-3 4 4 M15 8h.01",
  Match:"M12 20 4 12C-2 5 7 -1 12 6c5-7 14-1 8 6z",
- "Root Proxies":"M15 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0M2 21v-1a8 7 0 0 1 13-5M16 15h6l-3-3m3 8h-6l3 3",
  Messages:"M5 3h14q3 0 3 3v10q0 3-3 3H8l-6 3V6q0-3 3-3M7 11h.1M12 11h.1M17 11h.1",
  "Joined Worlds":"M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8M2 21v-2c0-7 14-7 14 0v2M16 3a4 4 0 0 1 0 8m2 3q4 1 4 7",
  Search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
@@ -37,7 +36,7 @@ export function useWorldShelf(user:string,page?:Page){
 }
 type Go=(page:Page,id?:string)=>void
 type Item={id:string;name:string;art:string}
-const pages:Page[]=["Home","Characters","Worlds","Roleplays","Templates","Showcase","Match","Messages","Joined Worlds","Root Proxies"]
+const pages:Page[]=["Home","Characters","Worlds","Roleplays","Templates","Showcase","Match","Messages","Joined Worlds"]
 export function Navigation({current,go,count,actions,user}:{current:Page;go:Go;count:number;actions:ReactNode;user:string}){
  const [open,show]=useState(false)
  const [query,search]=useState("")

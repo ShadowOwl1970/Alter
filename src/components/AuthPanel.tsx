@@ -8,7 +8,7 @@ type Mode = "signin" | "signup";
 
 const site = "https://shadowowl1970.github.io/Alter-App-Website/"
 
-function NightSky() {
+export function NightSky() {
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const sky = canvas.current!

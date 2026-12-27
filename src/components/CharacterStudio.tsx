@@ -2,9 +2,6 @@ import {galleryTags} from "./galleryTags"
 import {Card,GalleryHead,Mark,useGallery} from "./Gallery"
 import {LibraryFiles} from "./LibraryFiles"
 import {full,roomFor} from "./libraryFile"
-import {syncProxy} from "./rootSync"
-import {readRootCharacters} from "./rootImport"
-import RootImport from "./RootImport.tsx"
 import StudioHeader from "./StudioHeader"
 import Roleplays from "./Roleplays"
 import CommunityCopies from "./CommunityCopies"
@@ -540,8 +537,6 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
   const libraryOnly=shelf==="Character Templates";
   const [chooseStarter, setChooseStarter] = useState(initialShelf==="Characters"&&initialId==="new");
   const [showCloud, setShowCloud] = useState(false);
-  const [proxyStatus,setProxyStatus]=useState("")
-  const [proxyId,setProxyId]=useState("")
   const [cloudStatus, setCloudStatus] = useState("Loading cloud characters…");
   const [characters, setCharacters] = useState<Character[]>(() =>
     readCharacters(userId),
@@ -785,8 +780,6 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
           setPending(userId, updated.id, null);
           const before=characters.find(c=>c.id===updated.id);
           if(favoriteOnly||!before){setCloudStatus("Character saved to cloud");return}
-          setProxyStatus("")
-          const proxyResult=syncProxy(userId,updated,before)
           setCloudStatus("Character saved. Checking Showcase…");
           try{
             const synced=await syncPublishedCharacter({
@@ -806,7 +799,6 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
           }catch(error){
             setCloudStatus("Character saved. Showcase was not updated. "+problem(error)+" Open Share to Showcase to review.")
           }
-          setProxyStatus(await proxyResult)
         })
         .catch((e: unknown) =>
           setCloudStatus(
@@ -1471,7 +1463,7 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
           </div>
         </div>
         <p className="alter-cloud-sync-status" role="status">
-          {cloudStatus} {proxyStatus}
+          {cloudStatus}
         </p>
         {["journal", "biography", "gallery", "dnd", "questionnaire"].includes(
           getText(selected, "__guidedStarter"),
@@ -1497,7 +1489,7 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
   if (selected)
     return (
       <ProfilePage
-        syncStatus={[cloudStatus,proxyStatus].filter(Boolean).join(" ")}
+        syncStatus={[cloudStatus].filter(Boolean).join(" ")}
         favorite={favoriteButton(selected)}
         userId={userId}
         character={selected}
@@ -1594,7 +1586,7 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
   return (
     <div className="alter-studio ga-page">{navigation}
       <GalleryHead disabled={!available} create={()=>setChooseStarter(true)} tools={<>
-          <p role="status">{cloudStatus} {proxyStatus}</p>
+          <p role="status">{cloudStatus}</p>
           <button
             type="button"
             className="alter-load-button"
@@ -1602,12 +1594,6 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
           >
             Cloud backup
           </button>
-          <RootImport user={userId} defaults={defaults} local={()=>readCharacters(userId)} pending={()=>readPending(userId)} commit={(character,revision)=>{
-            const next=[...readCharacters(userId).filter(c=>c.id!==character.id),character];
-            setRevision(userId,character.id,revision);
-            localStorage.setItem(storageKey(userId),JSON.stringify(next));
-            setCharacters(next);
-          }}/>
 
       <LibraryFiles kind="character" items={characters} user={userId} save={entry=>{
         if(!("fields" in entry)||syncing)return false
@@ -1615,25 +1601,8 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
         if(latest.length!==characters.length||!characters.every(c=>latest.some(l=>l.id===c.id)))return false
         return persistCharacter({...entry,fields:{...defaults,...entry.fields}},false,latest)
       }}/>
-      {readRootCharacters&&characters.length>0&&<details style={{marginBlock:16}}>
-        <summary style={{cursor:"pointer"}}>Sync a Root proxy</summary>
-        <p>Studio saves here update linked proxies automatically. To retry or apply edits made on the web, select a character. This replaces the linked Root name and supported portrait with the latest cloud copy.</p>
-        <select aria-label="Studio character for Root sync" value={proxyId} disabled={syncing} onChange={e=>setProxyId(e.target.value)}>
-        <option value="">Select a character</option>
-        {characters.map(c=><option key={c.id} value={c.id}>{getText(c,"name")}</option>)}
-        </select>{" "}
-        <button type="button" disabled={!proxyId||syncing} onClick={async()=>{
-          if(readPending(userId)[proxyId]){setProxyStatus("Finish cloud sync before updating Root.");return}
-          setSyncing(true);setProxyStatus("Checking Root proxy…")
-          try{
-            const cloud=(await fetchCloudRecords(userId)).find(r=>r.character.id===proxyId)
-            setProxyStatus(cloud?await syncProxy(userId,cloud.character):"No saved cloud character found.")
-          }catch{setProxyStatus("Could not load the cloud character. Try again.")}
-          finally{setSyncing(false)}
-        }}>Update linked proxy</button>
-      </details>}
       </>}/>
-      {/(fail|error|unable|paused|could not|offline|conflict|attention|not updated)/i.test(cloudStatus+proxyStatus)&&<p role="alert">{cloudStatus} {proxyStatus}</p>}
+      {/(fail|error|unable|paused|could not|offline|conflict|attention|not updated)/i.test(cloudStatus)&&<p role="alert">{cloudStatus}</p>}
       {chooseStarter && (
         <div
           className="alter-cloud-overlay"

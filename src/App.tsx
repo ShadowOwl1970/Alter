@@ -51,7 +51,7 @@ function HomePage({ userId, displayName, navigate }: { userId: string; displayNa
   </div>;
 }
 
-function App({proxyManager}:{proxyManager?:React.ReactNode}={}){
+function App(){
  const [session,setSession]=useState<Session|null>(null)
  const [authLoading,setAuthLoading]=useState(true)
   useEffect(() => {
@@ -91,9 +91,9 @@ function App({proxyManager}:{proxyManager?:React.ReactNode}={}){
     return <AuthPanel />;
   }
 
-  return <Workspace key={session.user.id} session={session} proxyManager={proxyManager}/>
+  return <Workspace key={session.user.id} session={session}/>
 }
-function Workspace({session,proxyManager}:{session:Session;proxyManager?:React.ReactNode}){
+function Workspace({session}:{session:Session}){
  const support=useSupport()
  const [photo,setPhoto]=useState<Photo>()
  const [alerts,saveAlerts]=useState<string[]>(()=>{
@@ -195,23 +195,6 @@ function Workspace({session,proxyManager}:{session:Session;proxyManager?:React.R
       {!alerts.includes("New message banner")&&unread.notice&&activePage!=="Messages"&&activePage!=="Joined Worlds"&&<div className="msg-toast" role="status"><button onClick={()=>setActivePage("Messages")}>New activity · {total(unread.items)} unread · Open Messages →</button></div>}
       {support.unread>0&&!drawer&&<div className="msg-toast" role="status"><button onClick={()=>panel("Support")}>Support updates · {support.unread} unread · View →</button></div>}
       <main className="moon-main">
-        {activePage==="Root Proxies"&&<section className="sc mail proxy-page">
-          <header className="mail-head">
-            <Icon name="Root Proxies"/><div><h1>Root Proxies</h1>
-              <p>Speak as your characters in Root text channels.</p></div>
-            <button onClick={()=>setActivePage("Messages")}><Icon name="Messages"/>Alter Messages</button>
-          </header>
-          {proxyManager?<div key={session.user.id}>
-            <div className="sc-tools"><button onClick={()=>setActivePage("Characters")}>Studio characters →</button>
-            <span>Use Import from Root in Characters to link a proxy. Autoproxy only affects Root channels.</span></div>
-            {proxyManager}
-          </div>:<article className="sc-story">
-            <h2>Open Alter in Root to manage proxies</h2>
-            <p>In Root, open Alter, switch to Alter 2.0 and choose Root Proxies. Your Root session provides access to your characters, aliases and autoproxy settings.</p>
-            <p>For chats here, open Messages and choose a Studio character in the IC tab.</p>
-            <button className="sc-main" onClick={()=>setActivePage("Characters")}>Open Characters</button>
-          </article>}
-        </section>}
         {activePage === "Home" && (
           <HomePage key={session.user.id} userId={session.user.id} displayName={display} navigate={setActivePage} />
         )}

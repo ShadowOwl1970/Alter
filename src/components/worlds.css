@@ -72,3 +72,29 @@
 .worlds button.alter-primary:enabled:hover,.worlds button.sc-main:enabled:hover{background:#6536ac}
 .worlds button.world-delete,.worlds button.world-delete:enabled:hover{color:#ff98a5;background:transparent;border:1px solid currentColor}
 .worlds .world-actions>button,.worlds .lore-line>button{min-height:42px;line-height:1.3;border-radius:10px}
+
+/* World Studio */
+.ga-worlds.cast-gallery .ga-grid[data-list=false]{grid-template-columns:repeat(auto-fill,minmax(min(100%,365px),1fr))}
+.ga-worlds.cast-gallery .ga-grid[data-list=false] .ga-art{aspect-ratio:2.12}
+.worlds .atlas,.worlds.atlas,.atlas .wa-editor{background:#191628;color:#faf6ff}
+.atlas [hidden]{display:none!important}
+.atlas-title{isolation:isolate;position:relative;border:1px solid #b193ee55;border-radius:18px;margin:16px 0;padding:clamp(20px,3cqw,36px);color:white;overflow-wrap:anywhere}
+.atlas-title small{letter-spacing:.18em;text-transform:uppercase;font:700 11px system-ui;color:#e1c3ff}
+.atlas-title h2{font:normal clamp(30px,4cqw,50px)/1.12 Georgia,serif;margin:8px 0;letter-spacing:-.03em;color:white}
+.atlas-title span{font-size:14px;color:#eee1ff}
+.atlas-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}
+.atlas .atlas-tabs button{border-radius:30px;border-color:#55466e;background:#252039;font-size:14px;min-height:42px;padding:9px 16px}
+.atlas .atlas-tabs button[aria-pressed=true],.atlas .lore-results button[aria-pressed=true]{background:#493069;color:#faf2ff;border-color:#bd8eff}
+.atlas h3{font:normal 26px/1.25 Georgia,serif;color:#f5ecff;margin:24px 0 12px}
+.atlas small,.atlas figcaption{color:#d5c7eb}
+.atlas .wa-editor>div:not([hidden],.world-actions),.atlas article>section,.atlas .world-cast label{background:#211d34;border-radius:15px;padding:clamp(12px,2cqw,24px);border:1px solid #443857}
+.atlas .wa-editor>div>small:first-child{display:block;margin-bottom:18px}
+.atlas input:not([type=checkbox]),.atlas textarea,.atlas select{background:#151222;color:#faf6ff;border-color:#57476f}
+.atlas input::placeholder,.atlas textarea::placeholder{color:#aea4bf}
+.atlas input[type=checkbox]{accent-color:#a96ced}
+.atlas :focus-visible{outline:2px solid #efcaff;outline-offset:2px}
+.atlas button.alter-primary,.atlas .world-invites>button{background:linear-gradient(115deg,#6533a5,#8745ba);color:white;min-height:44px}
+.atlas .world-invites fieldset{background:#211d34;border-radius:16px}
+.atlas .world-invites details,.atlas .lore-panel details{padding:13px;background:#19152b;border-radius:12px;margin:12px 0}
+.atlas .wa-editor>.world-actions{border-top:1px solid #45375e;padding-top:16px}
+@container(max-width:580px){.atlas .atlas-tabs button{padding:8px 12px;flex:auto}.atlas .wa-editor>.world-actions button{flex:auto}.atlas .world-pair{grid-template-columns:1fr}}

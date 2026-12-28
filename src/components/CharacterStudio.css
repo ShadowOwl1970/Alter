@@ -126,3 +126,94 @@
   color:#ffe2a0;border-color:#efc372
 }
 .character-tile .character-star:enabled:hover{border-color:#dbbafc}
+
+/* Standalone character workspace. Keep user-designed pages independent of the editor theme. */
+.ink-picker,.ink-editor,.ink-templates{--ink-bg:#19152c;--ink-line:#504068;--ink-fg:#faf6ff;--ink-lilac:#d8c2ff;--ink-muted:#cfc3e3;color:var(--ink-fg);color-scheme:dark}
+.ink-picker{padding:0;width:min(740px,94vw);max-height:90dvh;border:1px solid #9174bb70;border-radius:26px;background:radial-gradient(ellipse at 75% -20%,#573888,transparent 54%),#161226;box-shadow:0 28px 100px #080516bb}
+.ink-picker::backdrop{background:#090514cc;backdrop-filter:blur(5px)}
+.ink-picker>div{padding:clamp(18px,3vw,36px)}
+.ink-picker button,.ink-view button,.ink-preview-label button{font:600 14px system-ui;color:inherit;border:1px solid var(--ink-line);background:#271e40;border-radius:22px;padding:10px 16px}
+.ink-picker .ink-close{float:right;border-radius:50%;height:40px;width:40px;padding:0;font-size:24px}
+.ink-picker h2,.ink-editor .alter-creator-top h2,.ink-editor .gc-form>h2{font:normal clamp(30px,3vw,40px)/1.15 Georgia,serif;letter-spacing:-.035em;margin:7px 0;color:white}
+.ink-picker p,.ink-note{margin:6px 0 18px;color:var(--ink-muted);line-height:1.5}
+.ink-choices,.ink-starters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ink-choices button{background:linear-gradient(150deg,#302548,#1c172f);text-align:left;border-radius:17px;padding:13px}
+.ink-choices button:hover,.ink-picker .ink-browse:hover{border-color:var(--ink-lilac);background:#392757}
+.ink-choices strong{display:block;font:normal 23px Georgia;margin:12px 0 5px}
+.ink-choices small{font:14px/1.45 system-ui;color:var(--ink-muted)}
+.ink-picker .ink-browse{width:100%;margin-top:16px;background:#d6c1ff;color:#231338;min-height:46px}
+.ink-picker .ink-browse:hover{background:#eee4ff}
+.ink-sample{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;position:relative;overflow:hidden;height:92px;border-radius:10px;background:linear-gradient(160deg,#62548c,#30244a);padding:12px 18%}
+.ink-sample i{display:block;border-radius:4px;background:linear-gradient(145deg,#ead9ff,#9369c7)}
+.ink-sample i:nth-child(even){background:repeating-linear-gradient(#e9daff95 0 2px,transparent 2px 7px)}
+.ink-canvas{background:radial-gradient(#c9abf45c 1px,transparent 1.3px) 0 0/10px 10px,#281d44}
+.ink-canvas i:first-child{transform:translate(30%,32%) rotate(-10deg);border:1px solid white}
+.ink-canvas i:nth-child(3){border-radius:50%;width:32%;margin-left:26%;transform:translate(270%,-20%);background:#fed2bc}
+.ink-journal{background:#574057;gap:3px}
+.ink-journal i:nth-child(n){grid-row:span 2;background:repeating-linear-gradient(#f3dbc1 0 8px,#bc957f 8px 9px);transform:skewY(5deg)}
+.ink-journal i:nth-child(2){transform:skewY(-5deg)}
+.ink-journal i:nth-child(n+3),.ink-biography i:last-child{display:none}
+.ink-biography i:first-child{grid-column:span 2;background:linear-gradient(153deg,transparent 50%,#59427c 51%),linear-gradient(30deg,#50376e 42%,#ddabce 43%,#9d87db)}
+.ink-biography i:nth-child(2){width:38%;justify-self:center;border-radius:50%;background:#d9c4f7;transform:translateY(-30%)}
+.ink-dnd{background:#29344d;grid-template-columns:repeat(4,1fr)}
+.ink-dnd i:nth-child(n){background:#c7d8ff1a;border:1px solid #d7e6ff;grid-row:span 2;display:grid;place-items:center;color:#ecf3ff}
+.ink-dnd i:before{content:'✧';font:20px Georgia}
+.ink-editor{background:#100d20;border-radius:22px;padding:clamp(7px,1vw,14px);min-width:0}
+.ink-editor .alter-creator-top{margin:0 0 14px;gap:14px;padding:18px 22px;border:1px solid var(--ink-line);border-radius:18px;background:radial-gradient(circle at 63% 140%,#76499e65,transparent 53%),linear-gradient(110deg,#2c214b,#171329)}
+.ink-editor .alter-creator-top>div{min-width:0;overflow-wrap:anywhere}
+.ink-editor .alter-eyebrow,.ink-picker .alter-eyebrow,.ink-preview-label span{font:700 11px/1.5 system-ui;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-lilac)}
+.ink-editor .alter-creator-top button,.ink-editor .gc-form>button,.ink-editor .gc-actions button{border:1px solid var(--ink-line);background:#231c38;border-radius:24px;padding:10px 15px;min-height:43px;color:white;font:600 14px system-ui}
+.ink-editor .alter-creator-top .ink-discard{background:transparent;border-color:#db869a;color:#ffc1cd}
+.ink-editor .alter-creator-top .alter-primary,.ink-editor .gc-actions button:last-child,.ink-editor .ink-view button[aria-pressed=true],.ink-editor .ink-apply:not(:disabled){background:#d6c1ff;color:#25113f;border-color:transparent}
+.ink-editor .alter-creator-top .alter-input{width:min(100%,335px);font-size:16px;padding:10px 13px;border-radius:11px;background:#130e24;border:1px solid #75628f;color:white}
+.ink-editor>p[role]{margin:9px 4px;font-size:14px;color:var(--ink-muted)}
+.ink-editor>p[role=alert]{color:#ffc1cd}
+.ink-view{display:flex;gap:4px;width:fit-content;border:1px solid var(--ink-line);border-radius:28px;padding:4px;background:var(--ink-bg);margin:12px 0}
+.ink-view button{background:none;border:0}
+.ink-editor .gc-workspace{gap:16px}
+.ink-editor .gc-workspace:not([data-view=Split]){grid-template-columns:minmax(0,1fr)}
+.ink-editor .gc-form[hidden]{display:none}
+.ink-editor :is(.gc-form,.gc-preview){border:1px solid var(--ink-line);background:var(--ink-bg);border-radius:18px;min-width:0;padding:clamp(13px,1.7vw,24px)}
+.ink-editor .gc-workspace[data-view=Split] .gc-preview{top:calc(var(--bar,70px) + 10px);max-height:calc(100dvh - var(--bar,70px) - 24px);overflow:auto}
+.ink-editor .gc-workspace[data-view=Preview] .gc-preview{position:static;width:min(100%,1050px);margin:auto}
+.ink-preview-label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.ink-editor .gc-progress{color:#ded2ef;font-size:14px}
+.ink-editor .gc-form progress{accent-color:#d2b2ff;height:7px}
+.ink-editor .gc-form nav button,.ink-editor .gc-choices button{font:500 14px system-ui;padding:9px 13px;border-radius:24px;min-height:38px}
+.ink-editor .gc-form button:is([aria-pressed=true],[aria-current=step]){background:#503873;border:1px solid #af8fe1}
+.ink-editor .gc-form :is(textarea,input:not([type=file],[type=checkbox],[type=color],[type=range]),select){border-radius:10px;border:1px solid #675785;background:#100c20;color:white;min-width:0;max-width:100%}
+.ink-editor .gc-actions{margin:20px 0;border-top:1px solid #ffffff21;padding-top:16px}
+.ink-editor .gc-form>button{margin:5px}
+.ink-editor .ce-edit-workspace{--ce-line:#ffffff28;--ce-ui:#211936;--ce-ui-panel:#1b162c;--ce-ui-stage:#100e1d;border:1px solid var(--ink-line);border-radius:17px}
+.ink-editor .ce-edit-workspace .ce-stage{background:radial-gradient(#c5a5ff24 1px,transparent 1px) 0 0/16px 16px,#0c0a17}
+.ink-editor .ce-edit-workspace .ce-tools{padding:9px 12px;background:#211936}
+.ink-editor .ce-edit-workspace .ce-panel{background:#1b162c}
+.ink-editor .ce-tools button,.ink-editor .ce-right-tools button{border-radius:18px}
+.ink-editor :is(.ce-tools,.ce-right-tools,.ce-mobile-dock,.ink-starters) button[aria-pressed=true]{background:#493069;color:#f4eaff;border-color:#bba0df}
+.ink-editor .ink-library{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.ink-editor .ink-library :is(input,select,button){width:100%;min-width:0;max-width:100%;border-radius:10px;min-height:38px}
+.ink-editor .ink-library small{font:13px/1.5 system-ui;letter-spacing:0;color:#cfbfdf}
+.ink-editor .ink-library h3{font:normal 20px Georgia;color:#f5eeff;margin:9px 0 2px}
+.ink-editor .ink-starters{gap:6px}
+.ink-editor .ink-starters button{padding:5px;font:13px system-ui}
+.ink-editor .ink-starters .ink-sample{height:56px;padding:8px;gap:4px;margin-bottom:5px}
+.ink-editor .ink-library .ink-apply:hover{background:#ebdcff!important}
+.ink-templates .template-bar,.ink-templates .template-tools,.ink-templates .studio-card{background:var(--surface);border:var(--line);border-radius:18px;padding:16px}
+.ink-templates .qb .template-bar button,.ink-templates .studio-card .qb-row button{border-radius:22px;padding:10px 16px}
+.ink-templates .ink-note{color:var(--muted)}
+:is(.ink-editor,.ink-picker) :is(button,summary,input,select,textarea):focus-visible{outline:2px solid #e6cdff;outline-offset:2px}
+@container main (max-width:850px){
+ .ink-editor .gc-workspace{grid-template-columns:minmax(0,1fr)}
+ .ink-editor .gc-workspace[data-view=Split] .gc-preview{position:static;max-height:none}
+ .ink-editor .alter-creator-top{padding:15px}
+ .ink-editor .alter-creator-top button,.ink-editor .ink-view button{padding:9px 12px;font-size:13px}
+ .ink-editor .gc-form :is(input,select,textarea){font-size:16px}
+}
+@media(max-width:540px){
+ .ink-choices{grid-template-columns:1fr;gap:8px}
+ .ink-choices button{display:grid;grid-template-columns:72px 1fr;gap:6px 12px;align-items:center}
+ .ink-choices .ink-sample{grid-row:span 2;height:66px;padding:9px;gap:3px}
+ .ink-choices strong{margin:0;font-size:20px}
+ .ink-choices small{font-size:13px}
+ .ink-picker .ink-dnd i:before{font-size:10px}
+}

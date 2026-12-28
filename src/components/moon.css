@@ -282,3 +282,67 @@
   margin: 0;
   line-height: 1.5;
 }
+
+/* Standalone writer dashboard */
+.alter-app[data-appearance=dark]:not([data-contrast=true]):has(.moon-nav){
+ --background:#0e0b1c;--surface:#1a162b;--surface-raised:#29223f;--border:#3b3154;--purple:#d5baff;
+ --glow:linear-gradient(105deg,#67429d,#8150bb)
+}
+.moon-nav .moon-brand{font:700 30px Georgia,serif;gap:9px}
+.moon-brand img{border-radius:12px}
+.moon-nav nav .studio-label{margin:0;color:var(--text)}
+.moon-nav .studio-label span{margin-left:auto}
+.moon-nav nav button[data-folded=true]{display:none}
+.moon-top .moon-fold{display:grid;place-items:center;width:38px;height:38px;border-radius:10px}
+.moon-top .moon-fold:hover{background:var(--surface-raised)}
+@media(min-width:901px){
+ .alter-app:has(.moon-nav[data-compact=true]){--rail:78px}
+ .moon-nav[data-compact=true] :is(button span,.studio-label){display:none}
+ .moon-nav[data-compact=true] :is(.moon-brand,nav button:not(.studio-label)){display:flex;justify-content:center;position:relative;padding:10px 0;min-height:44px;width:100%}
+ .moon-nav[data-compact=true] .moon-sub svg{width:21px}
+ .moon-nav[data-compact=true] .msg-count{position:absolute;right:0;top:0;font-size:10px}
+}
+@media(max-width:900px){.moon-top .moon-fold{display:none}}
+.moon-home .moon-welcome{
+ position:relative;isolation:isolate;overflow:hidden;border-radius:20px;
+ background:radial-gradient(ellipse at 75% 110%,#d693bb,#644294 37%,#281d4c 74%);
+ color:white;min-height:140px;padding:22px clamp(16px,3cqw,42px);border:1px solid #c5a1ff42;
+}
+.moon-welcome .access-sky{position:absolute;inset:0 0 0 auto;z-index:-2;width:min(100%,790px);height:100%;background:none}
+.moon-welcome:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,#201539 0%,#281a49de 35%,transparent 82%)}
+.moon-welcome>div{min-width:0;display:flex;flex-direction:column-reverse;gap:5px;max-width:68%}
+.moon-home .moon-welcome h1{font:normal clamp(29px,3.4cqw,46px)/1.1 Georgia,serif;letter-spacing:-.04em;color:white}
+.moon-home .moon-welcome em{font-style:italic;color:#ecd6ff}
+.moon-home .moon-welcome p{font:700 11px/1.5 system-ui;letter-spacing:.19em;color:#dfc8ff;text-transform:uppercase}
+.moon-home .moon-welcome p:before{content:"✦  "}
+.moon-home .moon-sync{align-self:flex-end;color:var(--text);margin-left:auto}
+.moon-home .moon-sync summary{background:#17102cda;color:white;border-radius:24px;border:1px solid #ffffff40}
+.moon-sync[open]{background:var(--surface);padding:12px;border-radius:16px}
+.moon-home .moon-card h2{font:normal clamp(20px,2cqw,26px)/1.25 Georgia,serif;letter-spacing:-.025em}
+.moon-home .moon-show h2 small{font:600 12px system-ui;color:var(--purple);letter-spacing:0;background:var(--surface-raised);border-radius:20px;padding:5px 10px}
+.moon-home .moon-strip{gap:10px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.moon-home .moon-strip button{position:relative;flex:1 0 82px;height:clamp(108px,11cqw,152px);aspect-ratio:auto;min-width:0;scroll-snap-align:start}
+.moon-home .moon-strip[data-world=true] button{flex-basis:144px}
+.moon-home .moon-strip button.moon-add{flex:0 0 48px;color:var(--purple);font:normal 26px system-ui}
+.moon-home .moon-caption{position:absolute;inset:auto 0 0;padding:34px 7px 10px;background:linear-gradient(transparent,#0a0614ee);font:600 14px system-ui;color:white;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.moon-home .moon-initial{display:block;margin-bottom:15px;font:italic 38px Georgia;color:var(--purple)}
+.moon-home .moon-match>button{background:#d6c1ff;color:#24113f;font-weight:650;min-height:44px}
+.moon-home .moon-match>button:hover{background:#eadfff}
+.moon-home .moon-match h2{max-width:85%}
+.moon-home .moon-match p{font-size:15px}
+.moon-home .moon-recent .chat-room strong{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.moon-home .moon-show h2,.moon-home .moon-card h2{flex-wrap:wrap}
+@container main (max-width:650px){
+ .moon-home .moon-welcome{gap:10px;flex-wrap:wrap;padding:18px}
+ .moon-welcome>div{max-width:78%}
+ .moon-home .moon-sync{margin:0;max-width:100%}
+ .moon-home .moon-sync summary{padding:6px 12px}
+ .moon-home .moon-show h2 small{display:none}
+ .moon-home .moon-strip[data-world=true] button:not(.moon-add){flex-basis:125px}
+}
+@keyframes alterDrawerIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:no-preference){
+ .alter-app:not([data-quiet=true]) .moon-drawer{animation:alterDrawerIn .22s ease-out}
+ .alter-app:not([data-quiet=true]) .moon-home .moon-strip img{transition:transform .24s}
+ .alter-app:not([data-quiet=true]) .moon-home .moon-strip button:hover img{transform:scale(1.045)}
+}

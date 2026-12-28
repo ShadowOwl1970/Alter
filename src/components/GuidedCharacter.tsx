@@ -1002,10 +1002,10 @@ export default function GuidedCharacter({
   const [step, setStep] = useState(0);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [custom, setCustom] = useState<Record<string, string>>({});
-  const [showPreview, setShowPreview] = useState(true);
+  const [view, setView] = useState<"Edit"|"Split"|"Preview">("Split");
   const automatic =
     read(draft, "__guidedStarter") === "dnd" ? deriveDnd(draft.fields) : {};
-  const group = groups[Math.min(step, groups.length - 1)];
+  
   const [showMagic, toggleMagic] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const isDnd = read(draft, "__guidedStarter") === "dnd";
@@ -1039,6 +1039,9 @@ export default function GuidedCharacter({
     !showMagic &&
     !customMagic &&
     !effective["dnd:Spellcasting ability"];
+  const steps=groups.filter(g=>!hideMagic || g.name!=="Spellcasting")
+  const current=Math.min(step,steps.length-1)
+  const group=steps[current]
   function visibleQuestion(q: Question) {
     if (!isDnd) return true;
     if (q.key === "dnd:Subclass" && !cls && !subclass) return false;
@@ -1069,27 +1072,31 @@ export default function GuidedCharacter({
   };
   const format = (key: string) => str("__guidedFormat:" + key) || "tags";
   return (
-    <div className="gc-workspace">
-      <section className="gc-form">
+    <>
+    <div className="ink-view" role="group" aria-label="Character sheet view">
+      {(["Edit","Split","Preview"] as const).map(label=><button type="button" key={label} aria-pressed={view===label} onClick={()=>setView(label)}>{label}</button>)}
+    </div>
+    <div className="gc-workspace" data-view={view}>
+      <section className="gc-form" hidden={view==="Preview"}>
         <div className="gc-progress">
           <span>{appearanceOpen ? "Style" : "Character details"}</span>
           <span>
-            {appearanceOpen ? groups.length + 1 : step + 1} /{" "}
-            {groups.length + 1}
+            {appearanceOpen ? steps.length + 1 : current + 1} /{" "}
+            {steps.length + 1}
           </span>
         </div>
         <progress
-          max={groups.length + 1}
-          value={appearanceOpen ? groups.length + 1 : step + 1}
+          aria-label="Character sheet progress" max={steps.length + 1}
+          value={appearanceOpen ? steps.length + 1 : current + 1}
         />
         <nav aria-label="Questionnaire sections">
-          {groups.map((g, i) =>
+          {steps.map((g, i) =>
             hideMagic && g.name === "Spellcasting" ? null : (
               <button
                 type="button"
                 key={g.name}
                 aria-current={
-                  !appearanceOpen && i === step ? "step" : undefined
+                  !appearanceOpen && i === current ? "step" : undefined
                 }
                 onClick={() => {
                   setAppearanceOpen(false);
@@ -1104,7 +1111,7 @@ export default function GuidedCharacter({
             type="button"
             aria-current={appearanceOpen ? "step" : undefined}
             onClick={() => {
-              setStep(groups.length - 1);
+              setStep(steps.length - 1);
               setAppearanceOpen(true);
             }}
           >
@@ -1118,7 +1125,7 @@ export default function GuidedCharacter({
               <button
                 type="button"
                 onClick={() => {
-                  setStep(groups.length - 1);
+                  setStep(steps.length - 1);
                   setAppearanceOpen(false);
                 }}
               >
@@ -1407,19 +1414,19 @@ export default function GuidedCharacter({
             <div className="gc-actions">
               <button
                 type="button"
-                disabled={step === 0}
-                onClick={() => setStep(step - 1)}
+                disabled={current === 0}
+                onClick={() => setStep(current - 1)}
               >
                 Back
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  if (step < groups.length - 1) setStep(step + 1);
+                  if (current < steps.length - 1) setStep(current + 1);
                   else setAppearanceOpen(true);
                 }}
               >
-                Next →
+                {current===steps.length-1?"Style →":"Next →"}
               </button>
             </div>
           </>
@@ -1443,12 +1450,13 @@ export default function GuidedCharacter({
           </>
         )}
       </section>
-      <aside className="gc-preview">
-        <button type="button" onClick={() => setShowPreview(!showPreview)}>
-          {showPreview ? "Hide" : "Show"} live preview
-        </button>
-        {showPreview && <GuidedProfile draft={draft} groups={groups} />}
-      </aside>
+      {view!=="Edit"&&<aside className="gc-preview">
+        <div className="ink-preview-label"><span>✦ Live sheet</span>
+          <button type="button" onClick={()=>setView(view==="Preview"?"Split":"Preview")}>{view==="Preview"?"Back to editor":"Expand"}</button>
+        </div>
+        <GuidedProfile draft={draft} groups={groups} />
+      </aside>}
     </div>
+    </>
   );
 }

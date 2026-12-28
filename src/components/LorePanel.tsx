@@ -37,9 +37,16 @@ export default function LorePanel({lore=emptyLore(),change,editor}:{editor?:ArtE
  if(!change&&!entries.length)return null
  return <section className="lore-panel" aria-label="World lore" onKeyDown={e=>{if(e.key==="Enter"&&e.target instanceof HTMLInputElement)e.preventDefault()}}>
   <header><h3>World lore · {entries.length}</h3>
-   {change&&<button type="button" className="alter-primary" onClick={add}>+ Add entry</button>}
+   {change&&<button type="button" className="alter-primary" onClick={add}>+ Add {filter==="NPCs"?"NPC":filter==="Locations & Regions"?"location":"entry"}</button>}
   </header>
-  {change&&!categories.some(c=>c.toLowerCase()==="npcs")&&<button className="alter-primary" type="button" onClick={()=>{change({...lore,categories:[...categories,"NPCs"]});setFilter("NPCs");search("");open("")}}>+ Add NPC category</button>}
+  <div className="atlas-tabs">{["","Locations & Regions","NPCs"].map(key=>{
+   const found=categories.find(c=>c.toLowerCase()===key.toLowerCase())
+   if(key&&!found&&!change)return null
+   return <button type="button" key={key} aria-pressed={filter===(found||key)} onClick={()=>{
+    if(key&&!found)change?.({...lore,categories:[...categories,key]})
+    setFilter(found||key);search("");open("")
+   }}>{key&&!found?"+ ":""}{key==="Locations & Regions"?"Locations":key||"All lore"} · {entries.filter(e=>!key||e.category===found).length}</button>
+  })}</div>
   {change&&<details><summary>Manage categories</summary>
    <div className="world-actions">
     <input aria-label="Category name" maxLength={80} value={categoryName} placeholder="New category, e.g. Languages" onChange={e=>setName(e.target.value)}

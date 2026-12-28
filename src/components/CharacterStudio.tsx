@@ -21,7 +21,7 @@ import { decode, questions, missing } from "./questionnaire";
 import {
   hasCreativeDesign,
   createStarter,
-  starterChoices,
+
 } from "./creativeModel";
 import { dndGroups } from "./guidedModel";
 import { useEffect, useState } from "react";
@@ -531,6 +531,31 @@ function readDraft(userId: string): Character | null {
 }
 
 type StudioProps={userId:string;initialId?:string;initialShelf?:string;overview?:boolean}
+export function LayoutPicker({start,browse,close}:{start:(id:string)=>void;browse:()=>void;close:()=>void}){
+  return <dialog className="ink-picker" aria-labelledby="ink-start" ref={el=>{if(el&&!el.open)el.showModal()}}
+    onCancel={close} onClick={e=>{if(e.target===e.currentTarget)close()}}>
+    <div>
+      <button type="button" className="ink-close" onClick={close} aria-label="Close layout picker">×</button>
+      <span className="alter-eyebrow">✦ Studio · New character</span>
+      <h2 id="ink-start">How will you start?</h2>
+      <p>Build a page by hand or let a set of questions guide you.</p>
+      <div className="ink-choices">
+        {[
+          ["canvas","Creative canvas","Place text, artwork and details anywhere on a blank page."],
+          ["biography","Biography","Build a profile around a portrait, personality and backstory."],
+          ["journal","Journal","Write a chapter at a time in a lined notebook."],
+          ["dnd","D&D 5e sheet","Organize abilities, equipment and spells on a character sheet."]
+        ].map(([id,label,description])=>
+          <button type="button" key={id} onClick={()=>start(id)}>
+            <span className={"ink-sample ink-"+id} aria-hidden="true"><i/><i/><i/><i/></span>
+            <strong>{label}</strong><small>{description}</small>
+          </button>)}
+      </div>
+      <button type="button" className="ink-browse" onClick={browse}>Browse character templates →</button>
+    </div>
+  </dialog>
+}
+
 export default function CharacterStudio({userId,...props}:StudioProps){return <><TemplateSyncStatus user={userId}/><StudioContent userId={userId} {...props}/></>}
 function StudioContent({ userId,initialId,initialShelf="Characters",overview }:StudioProps) {
   const [legacyEditor, setLegacyEditor] = useState(false);
@@ -912,32 +937,32 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
     const mode = getText(draft, "__guidedStarter");
     const groups = guidedGroups(mode, draft);
     return (
-      <form className="alter-creator" onSubmit={save}>
+      <form className="alter-creator ink-editor" onSubmit={save}>
         <div className="alter-creator-top">
           <div>
-            <span className="alter-eyebrow">ALTER / CHARACTER STUDIO</span>
+            <span className="alter-eyebrow">✦ Studio · {characters.some(c=>c.id===draft.id)?"Edit character":"New character"}</span>
             <h2>
               {mode === "questionnaire"
                 ? decode(draft.fields.__questionnaire)?.name
                 : mode === "dnd"
                   ? "D&D 5e"
                   : mode[0].toUpperCase() + mode.slice(1)}{" "}
-              builder
+              sheet
             </h2>
           </div>
           <div className="alter-creator-actions">
-            <button type="button" onClick={closeEditor}>
-              Back to Library
+            <button type="button" disabled={saving || artworkBusy} onClick={closeEditor}>
+              ← Keep draft &amp; exit
             </button>
-            <button type="button" onClick={discardDraft}>
-              Discard Draft
+            <button type="button" className="ink-discard" disabled={saving || artworkBusy} onClick={discardDraft}>
+              Discard draft
             </button>
             <button
               type="submit"
               className="alter-primary"
               disabled={saving || artworkBusy}
             >
-              Save Character
+              Save character
             </button>
           </div>
         </div>
@@ -974,11 +999,11 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
 
   if (draft && (!legacyEditor || hasCreativeDesign(draft)))
     return (
-      <form className="alter-creator" onSubmit={save}>
+      <form className="alter-creator ink-editor" onSubmit={save}>
         <div className="alter-creator-top">
           <div>
-            <span className="alter-eyebrow">ALTER / CREATIVE STUDIO</span>
-            <h2>Character canvas</h2>
+            <span className="alter-eyebrow">✦ Studio · {characters.some(c=>c.id===draft.id)?"Edit character":"New character"}</span>
+            <h2>Creative canvas</h2>
             <input
               className="alter-input"
               aria-label="Character name"
@@ -988,23 +1013,23 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
             />
           </div>
           <div className="alter-creator-actions">
-            <button type="button" onClick={closeEditor}>
-              Back to Library
+            <button type="button" disabled={saving || artworkBusy} onClick={closeEditor}>
+              ← Keep draft &amp; exit
             </button>
             {!hasCreativeDesign(draft) && (
               <button type="button" onClick={() => setLegacyEditor(true)}>
                 Classic editor
               </button>
             )}
-            <button type="button" onClick={discardDraft}>
-              Discard Draft
+            <button type="button" className="ink-discard" disabled={saving || artworkBusy} onClick={discardDraft}>
+              Discard draft
             </button>
             <button
               type="submit"
               className="alter-primary"
               disabled={saving || artworkBusy}
             >
-              {saving ? "Saving…" : "Save Character"}
+              {saving ? "Saving…" : "Save character"}
             </button>
           </div>
         </div>
@@ -1030,10 +1055,10 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
 
   if (draft)
     return (
-      <form className="alter-creator" onSubmit={save}>
+      <form className="alter-creator ink-editor" onSubmit={save}>
         <div className="alter-creator-top">
           <div>
-            <span className="alter-eyebrow">ALTER / CHARACTER STUDIO</span>
+            <span className="alter-eyebrow">✦ Studio · {characters.some(c=>c.id===draft.id)?"Edit character":"New character"}</span>
             <h2>
               {characters.some((c) => c.id === draft.id)
                 ? "Edit Character"
@@ -1041,14 +1066,14 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
             </h2>
           </div>
           <div className="alter-creator-actions">
-            <button type="button" onClick={closeEditor}>
-              Back to Library
+            <button type="button" disabled={saving || artworkBusy} onClick={closeEditor}>
+              ← Keep draft &amp; exit
             </button>
             <button type="button" onClick={() => setLegacyEditor(false)}>
               Creative canvas
             </button>
-            <button type="button" onClick={discardDraft}>
-              Discard Draft
+            <button type="button" className="ink-discard" disabled={saving || artworkBusy} onClick={discardDraft}>
+              Discard draft
             </button>
             <button
               className="alter-primary"
@@ -1059,7 +1084,7 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
                 ? "Saving…"
                 : artworkBusy
                   ? "Uploading artwork…"
-                  : "Save Character"}
+                  : "Save character"}
             </button>
           </div>
         </div>
@@ -1527,8 +1552,9 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
       <div key={group}>{links.map(label=><button key={label} type="button" aria-current={label===shelf?"page":undefined} onClick={()=>setShelf(label)}>{label}</button>)}</div>)}
   </nav>;
   if(shelf==="Roleplays"||shelf==="Roleplay Templates")return <div className="alter-studio">{navigation}<Roleplays key={shelf} mode={shelf==="Roleplays"?"studio":"templates"}/></div>
-  if(shelf!=="Characters")return <div className="alter-studio">{navigation}
+  if(shelf!=="Characters")return <div className={libraryOnly?"alter-studio ink-templates":"alter-studio"}>{navigation}
     {shelf!=="Worlds"&&<StudioHeader title={shelf} />}
+    {libraryOnly&&<p className="ink-note">Start from a saved layout, turn a character into a reusable template, or build a questionnaire.</p>}
     {libraryOnly&&<CommunityCopies kind="character" start={c=>{
       if(!roomFor("character",characters.length)){window.alert(full("character"));return}
       if(savedDraft&&!window.confirm("Replace your unfinished character draft?"))return
@@ -1616,81 +1642,18 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
       </>}/>
       </div>
       {/(fail|error|unable|paused|could not|offline|conflict|attention|not updated)/i.test(cloudStatus)&&<p role="alert">{cloudStatus}</p>}
-      {chooseStarter && (
-        <div
-          className="alter-cloud-overlay"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setChooseStarter(false);
-          }}
-        >
-          <section
-            className="alter-cloud-dialog ce-starter-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Choose a starting layout"
-          >
-            <div className="alter-cloud-dialog-head">
-              <div>
-                <h3>{libraryOnly?"Saved templates":"Choose a starting point"}</h3>
-                {!libraryOnly&&<p>Every layout is fully editable.</p>}
-              </div>
-              <button
-                type="button"
-                onClick={() => setChooseStarter(false)}
-                aria-label="Close"
-              >
-                ×
-              </button>
-            </div>
-            {!libraryOnly&&<div className="ce-starter-grid">
-              {[
-                ...starterChoices.filter((t) => t.id !== "gallery"),
-                {
-                  id: "dnd",
-                  name: "D&D 5e",
-                  description: "A tabletop character sheet.",
-                },
-              ].map((t) => (
-                <button
-                  type="button"
-                  key={t.id}
-                  onClick={() => {
-              if (
-                savedDraft &&
-                !window.confirm(
-                  "Start a new character? Your unfinished draft will be replaced.",
-                )
-              )
-                return;
-                    setLegacyEditor(false);
-                    setDraft(
-                      createStarter(
-                        {
-                          ...makeCharacter(),
-                          fields: {
-                            ...defaults,
-                            __guidedStarter: t.id === "canvas" ? "" : t.id,
-                          },
-                        },
-                        t.id === "dnd" ? "biography" : t.id,
-                      ),
-                    );
-                    setChooseStarter(false);
-                    setCategory("Identity");
-                    setImageMode("Portrait");
-                    setDraftStatus("");
-                    setError("");
-                  }}
-                >
-                  <strong>{t.name}</strong>
-                  <span>{t.description}</span>
-                </button>
-              ))}
-            </div>}
-            <button type="button" className="studio-browse" onClick={()=>{setChooseStarter(false);setShelf("Character Templates")}}>Browse character templates →</button>
-          </section>
-        </div>
-      )}
+      {chooseStarter && <LayoutPicker close={()=>setChooseStarter(false)}
+        browse={()=>{setChooseStarter(false);setShelf("Character Templates")}}
+        start={id=>{
+          if(savedDraft&&!window.confirm("Start a new character? Your unfinished draft will be replaced."))return
+          setLegacyEditor(false)
+          setDraft(createStarter({...makeCharacter(),fields:{...defaults,__guidedStarter:id==="canvas"?"":id}},id==="dnd"?"biography":id))
+          setChooseStarter(false)
+          setCategory("Identity")
+          setImageMode("Portrait")
+          setDraftStatus("")
+          setError("")
+        }}/>}
       {showCloud && (
         <div
           className="alter-cloud-overlay"
@@ -1746,8 +1709,8 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
             >
               Continue editing
             </button>
-            <button type="button" onClick={discardDraft}>
-              Discard Draft
+            <button type="button" className="ink-discard" disabled={saving || artworkBusy} onClick={discardDraft}>
+              Discard draft
             </button>
           </div>
         </div>

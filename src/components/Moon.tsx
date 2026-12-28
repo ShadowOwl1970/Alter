@@ -38,6 +38,8 @@ type Go=(page:Page,id?:string)=>void
 type Item={id:string;name:string;art:string}
 const pages:Page[]=["Home","Characters","Worlds","Roleplays","Templates","Showcase","Match","Messages","Joined Worlds"]
 export function Navigation({current,go,count,actions,user}:{current:Page;go:Go;count:number;actions:ReactNode;user:string}){
+ const [compact,collapse]=useState(()=>{try{return localStorage.getItem("alter-nav-compact")==="yes"}catch{return false}})
+ const [studio,expand]=useState(true)
  const [open,show]=useState(false)
  const [query,search]=useState("")
  const input=useRef<HTMLInputElement>(null)
@@ -60,12 +62,25 @@ export function Navigation({current,go,count,actions,user}:{current:Page;go:Go;c
  ].filter(r=>r.name.toLowerCase().includes(query.toLowerCase().trim()))
  function jump(p:Page,id?:string){show(false);search("");go(p,id)}
  return <>
- <aside id="moon-nav" className="moon-nav" data-open={open}>
-  <button className="moon-brand" onClick={()=>jump("Home")}><img src={logoUrl} width="46" height="46" alt=""/>Alter</button>
-  <nav aria-label="Main navigation">{pages.map(p=><Fragment key={p}>{p==="Characters"&&<h2 className="studio-label"><Icon name="Studio"/>Studio</h2>}<button key={p} aria-current={current===p?"page":undefined} className={pages.indexOf(p)>0&&pages.indexOf(p)<5?"moon-sub":""} onClick={()=>jump(p)}><Icon name={p}/>{p}{p==="Messages"&&count>0&&<b className="msg-count">{count}</b>}</button></Fragment>)}</nav>
+ <aside id="moon-nav" className="moon-nav" data-compact={compact} data-open={open}>
+  <button className="moon-brand" aria-label="Alter home" onClick={()=>jump("Home")}><img src={logoUrl} width="46" height="46" alt=""/><span>Alter</span></button>
+  <nav aria-label="Main navigation">{pages.map((p,index)=>{
+    const nested=index>=1&&index<=4
+    return <Fragment key={p}>
+      {p==="Characters"&&<button className="studio-label" aria-expanded={studio} onClick={()=>expand(!studio)}><Icon name="Studio"/>Studio <span aria-hidden="true">{studio?"⌃":"⌄"}</span></button>}
+      <button title={p} aria-label={p} aria-current={current===p?"page":undefined}
+        className={nested?"moon-sub":""} data-folded={nested&&!studio} onClick={()=>jump(p)}>
+        <Icon name={p}/><span>{p}</span>{p==="Messages"&&count>0&&<b className="msg-count">{count}</b>}
+      </button>
+    </Fragment>
+  })}</nav>
  </aside>
  {open&&<button className="moon-scrim" aria-label="Close navigation" onClick={()=>show(false)}/>}
  <header className="moon-top">
+ <button className="moon-fold" title={compact?"Expand navigation":"Collapse navigation"} aria-label={compact?"Expand navigation":"Collapse navigation"} aria-expanded={!compact} aria-controls="moon-nav" onClick={()=>{
+   collapse(!compact)
+   try{localStorage.setItem("alter-nav-compact",compact?"no":"yes")}catch{/* Use session state only. */}
+ }}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
  <button className="moon-menu" aria-label="Menu" aria-expanded={open} aria-controls="moon-nav" onClick={()=>show(!open)}>☰</button>
  <button className="moon-mobile-brand" aria-label="Alter home" onClick={()=>jump("Home")}><img src={logoUrl} width="36" height="36" alt=""/></button>
  <div className="moon-search" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))search("")}}>
@@ -79,8 +94,9 @@ export function Shelf({kind,items,go}:{kind:"Characters"|"Worlds";items:Item[];g
  const isWorld=kind==="Worlds"
  return <section className="moon-card">
   <h2><Icon name={kind}/>Your {kind}<button onClick={()=>go(kind)}>View all →</button></h2>
-  <div className="moon-strip">{items.map(item=><button key={item.id} title={item.name} aria-label={item.name} onClick={()=>go(kind,item.id)}>{!item.art?item.name.charAt(0):isWorld?<Picture src={item.art} alt=""/>:<ArtworkImage source={item.art} alt=""/>}</button>)}
+  <div className="moon-strip" data-world={isWorld}>{items.map(item=><button key={item.id} title={item.name} aria-label={item.name} onClick={()=>go(kind,item.id)}>{!item.art?<span className="moon-initial">{item.name.charAt(0)}</span>:isWorld?<Picture src={item.art} alt=""/>:<ArtworkImage source={item.art} alt=""/>}<span className="moon-caption">{item.name}</span></button>)}
   {items.length<limits[isWorld?"world":"character"]&&<button className="moon-add" onClick={()=>go(kind,"new")} aria-label={isWorld?"Create world":"Create character"}>+</button>}
   {!items.length&&<small>{isWorld?"Build your first world":"Create your first character"}</small>}</div>
  </section>
 }
+

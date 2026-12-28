@@ -1,3 +1,4 @@
+import {NightSky} from "./AuthPanel"
 import {galleryTags} from "./galleryTags"
 import {Card,GalleryHead,Mark,useGallery} from "./Gallery"
 import {LibraryFiles} from "./LibraryFiles"
@@ -557,7 +558,7 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
   const [query,filter]=useState('')
   const [kind,chooseKind]=useState('All')
   const [favoritesOnly,showFavorites]=useState(false)
-  const [sorted,sort]=useState(false)
+  const [order,setOrder]=useState('recent')
   const [syncing,setSyncing]=useState(false)
   const layout=(c:Character)=>getText(c,'__guidedStarter')||(hasCreativeDesign(c)?'canvas':'classic')
   const gallery=useGallery(userId,"characters")
@@ -565,8 +566,18 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
   function labels(c:Character){
     return [...new Set([...getArray(c,"genres"),getText(c,"species"),...getArray(c,"traits"),getText(c,"dnd:Class")].map(v=>v.trim()).filter(Boolean))]
   }
-  const results=recentFirst(characters).filter(c=>(!tag||labels(c).includes(tag))&&(!favoritesOnly||c.fields.__favorite==='1')&&(kind==='All'||layout(c)===kind)&&['name','species','universeName','dnd:Class'].some(k=>getText(c,k).toLowerCase().includes(query.trim().toLowerCase())))
-  if(sorted)results.sort((a,b)=>getText(a,'name').localeCompare(getText(b,'name')))
+  const filtered=Boolean(query.trim()||tag||favoritesOnly||kind!=='All')
+  function resetGallery(){
+    filter("");chooseKind("All");chooseTag("");showFavorites(false)
+  }
+  const results=recentFirst(characters).filter(c=>{
+    if(tag&&!labels(c).includes(tag))return false
+    if(favoritesOnly&&c.fields.__favorite!=='1')return false
+    if(kind!=='All'&&layout(c)!==kind)return false
+    const text=['name','species','universeName','dnd:Class','personalityOverview','background'].map(k=>getText(c,k))
+    return [...text,...labels(c)].some(value=>value.toLowerCase().includes(query.trim().toLowerCase()))
+  })
+  if(order!=='recent')results.sort((a,b)=>(order==='az'?1:-1)*getText(a,'name').localeCompare(getText(b,'name'),undefined,{sensitivity:'base',numeric:true}))
   const selected = characters.find((c) => c.id === selectedId);
 
   useEffect(() => {
@@ -729,7 +740,7 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
     }
     try {
       if(!persistCharacter(updated)){setError('Unable to save in this browser. Check local storage.');return}
-      filter('');chooseKind('All');showFavorites(false)
+      resetGallery()
       setSelectedId(updated.id);
       setDraft(null);
       localStorage.removeItem(draftKey(userId));
@@ -1581,10 +1592,11 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
     copy.id=crypto.randomUUID()
     copy.fields.name=(getText(c,"name")||"Unnamed").slice(0,72)+" (copy)"
     if(!persistCharacter(copy,false,latest))window.alert("Could not save your copy.")
-    else {filter("");chooseKind("All");chooseTag("");showFavorites(false)}
+    else resetGallery()
   }
   return (
-    <div className="alter-studio ga-page">{navigation}
+    <div className="alter-studio ga-page cast-gallery">{navigation}
+      <div className="cast-banner"><div className="cast-sky" aria-hidden="true"><NightSky/></div>
       <GalleryHead disabled={!available} create={()=>setChooseStarter(true)} tools={<>
           <p role="status">{cloudStatus}</p>
           <button
@@ -1602,6 +1614,7 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
         return persistCharacter({...entry,fields:{...defaults,...entry.fields}},false,latest)
       }}/>
       </>}/>
+      </div>
       {/(fail|error|unable|paused|could not|offline|conflict|attention|not updated)/i.test(cloudStatus)&&<p role="alert">{cloudStatus}</p>}
       {chooseStarter && (
         <div
@@ -1739,16 +1752,18 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
           </div>
         </div>
       )}
-      <div className="ga-bar">
-       <input type="search" aria-label="Search characters" placeholder="Search characters…" value={query} onChange={e=>filter(e.target.value)}/>
-       <button aria-pressed={!favoritesOnly} onClick={()=>{filter("");chooseKind("All");chooseTag("");showFavorites(false)}}>All</button>
+      <div className="ga-bar" role="group" aria-label="Character filters">
+       <input type="search" aria-label="Search characters" placeholder="Search names, tags or worlds…" value={query} onChange={e=>filter(e.target.value)}/>
+       <button aria-pressed={!favoritesOnly} onClick={resetGallery}>All</button>
        <button aria-pressed={favoritesOnly} onClick={()=>showFavorites(!favoritesOnly)}><Mark name="star"/>Favorites</button>
-       <button onClick={()=>sort(!sorted)}><Mark name="clock"/>{sorted?"Name A–Z":"Recently edited"}</button>
-       <select aria-label="Tags" value={tag} onChange={e=>chooseTag(e.target.value)}><option value="">Tags</option>{Array.from(new Set(characters.flatMap(labels))).sort().map(t=><option key={t}>{t}</option>)}</select>
-       <select aria-label="Filter by layout" value={kind} onChange={e=>chooseKind(e.target.value)}>{Array.from(new Set(["All",...characters.map(layout),kind])).map(k=><option key={k} value={k}>{k==="All"?"Layouts":k==="dnd"?"D&D 5e":k}</option>)}</select>
+       <select aria-label="Sort characters" value={order} onChange={e=>setOrder(e.target.value)}>
+        <option value="recent">Recently edited</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option>
+       </select>
+       <select aria-label="Filter by tag" value={tag} onChange={e=>chooseTag(e.target.value)}><option value="">All tags</option>{Array.from(new Set([...characters.flatMap(labels),tag].filter(Boolean))).sort().map(t=><option key={t}>{t}</option>)}</select>
+       <select aria-label="Filter by layout" value={kind} onChange={e=>chooseKind(e.target.value)}>{Array.from(new Set(["All",...characters.map(layout),kind])).map(k=><option key={k} value={k}>{k==="All"?"All layouts":k==="dnd"?"D&D 5e":k.charAt(0).toUpperCase()+k.slice(1)}</option>)}</select>
        {gallery.views}
       </div>
-      {!results.length&&characters.length>0&&<p role="status">No matches. Select All to clear filters.</p>}
+      {filtered&&<div className="cast-result"><span role="status">{results.length?results.length+" of "+characters.length+" characters":"No matching characters"}</span><button onClick={resetGallery}>Clear filters</button></div>}
       <div className="ga-grid" data-list={gallery.list}>
        {results.map(c=>{
          const src=portrait(c.fields)
@@ -1758,8 +1773,9 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
           chips={galleryTags(c.fields)} open={()=>setSelectedId(c.id)} star={favoriteButton(c,true)}
           edit={()=>editCard(c)} duplicate={()=>duplicate(c)} disabled={syncing||!available} remove={()=>remove(c)}/>
        })}
-       {available&&<button className="ga-new" onClick={()=>setChooseStarter(true)}><span>＋</span><strong>Create New Character</strong><small>Bring a new idea to life.</small></button>}
+       {available&&!filtered&&<button className="ga-new" onClick={()=>setChooseStarter(true)}><span>＋</span><strong>Create character</strong><small>Bring a new idea to life.</small></button>}
       </div>
     </div>
   );
 }
+

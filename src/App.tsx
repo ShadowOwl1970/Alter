@@ -18,7 +18,7 @@ import { useEffect, useState, lazy, Suspense } from "react";
 import type { Session } from "@supabase/supabase-js";
 
 import Onboarding from "./components/Onboarding";
-import AuthPanel from "./components/AuthPanel";
+import AuthPanel, { NightSky } from "./components/AuthPanel";
 import { supabase } from "./lib/supabase";
 import "./App.css";
 
@@ -39,15 +39,15 @@ function HomePage({ userId, displayName, navigate }: { userId: string; displayNa
   const field = (c: HomeCharacter, key: string) => typeof c.fields[key] === "string" ? c.fields[key] as string : "";
   const worlds=useWorldShelf(userId)
   return <div className="moon-home">
-    <header className="moon-welcome"><span>✦</span><div><h1>Welcome back{displayName&&<>, <em>{displayName}</em></>}!</h1><p>Create · Build · Roleplay · Connect</p></div><details className="moon-sync"><summary>Library sync</summary><TemplateSyncStatus user={userId}/></details></header>
+    <header className="moon-welcome"><NightSky/><div><h1>Welcome back{displayName&&<>, <em>{displayName}</em></>}!</h1><p>Your writing desk</p></div><details className="moon-sync"><summary>Library sync</summary><TemplateSyncStatus user={userId}/></details></header>
     {status==="offline"&&<p role="status">Cloud unavailable. Showing saved browser previews.</p>}
     <div className="moon-pairs">
      <Shelf kind="Characters" items={recentFirst(characters).map(c=>({id:c.id,name:field(c,"name")||"Unnamed",art:field(c,"avatarUrl")}))} go={navigate}/>
      <Shelf kind="Worlds" items={worlds.map(w=>({id:w.id,name:w.name,art:w.cover?.src||""}))} go={navigate}/>
      <section className="moon-card moon-recent"><h2><Icon name="Messages"/>Recent Messages<button onClick={()=>navigate("Messages")}>View all →</button></h2><div className="sc"><Suspense fallback={<p>Loading conversations…</p>}><Conversations characters={[]} recent={id=>navigate("Messages",id)}/></Suspense></div></section>
-     <section className="moon-card moon-match"><h2><Icon name="Match"/>Find Your Next Writing Partner</h2><p>Browse open roleplays and meet writers who share your interests.</p><button onClick={()=>navigate("Match")}>Go to Match →</button><span aria-hidden="true"><Icon name="Match"/></span></section>
+     <section className="moon-card moon-match"><h2><Icon name="Match"/>Find your next writing partner</h2><p>Browse open roleplays and meet writers who share your interests.</p><button onClick={()=>navigate("Match")}>Explore Match →</button><span aria-hidden="true"><Icon name="Match"/></span></section>
     </div>
-    <section className="moon-card moon-show"><h2>✦ Community Showcase · For You<button onClick={()=>navigate("Showcase")}>View more →</button></h2><Suspense fallback={<p>Loading community posts…</p>}><Showcase embedded/></Suspense></section>
+    <section className="moon-card moon-show"><h2><Icon name="Showcase"/>Community Showcase <small>For you</small><button onClick={()=>navigate("Showcase")}>View more →</button></h2><Suspense fallback={<p>Loading community posts…</p>}><Showcase embedded/></Suspense></section>
   </div>;
 }
 
@@ -113,6 +113,12 @@ function Workspace({session}:{session:Session}){
    window.addEventListener("keydown",close)
    return ()=>{window.removeEventListener("keydown",close);window.removeEventListener("alter-my-profile",mine)}
   },[])
+  useEffect(()=>{
+    if(!drawer)return
+    const close=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))panel(null)}
+    window.addEventListener("keydown",close)
+    return ()=>window.removeEventListener("keydown",close)
+  },[drawer])
   useEffect(()=>{panel(null);window.scrollTo(0,0)},[activePage,characterId,visit,roomId])
   function setActivePage(page:Screen, targetId?:string){
     panel(null)
@@ -336,3 +342,4 @@ function WorldInbox({userId}:{userId:string}){
   <WorldSharing inbox characters={characters.map(c=>({id:c.id,name:String(c.fields.name||"Unnamed character"),portrait:typeof c.fields.avatarUrl==="string"?c.fields.avatarUrl:""}))}/>
  </div>
 }
+

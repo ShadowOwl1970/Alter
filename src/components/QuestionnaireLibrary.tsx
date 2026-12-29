@@ -29,6 +29,8 @@ export default function QuestionnaireLibrary({
   fields: React.ComponentProps<typeof LayoutLibrary>["fields"];
   startLayout: React.ComponentProps<typeof LayoutLibrary>["start"];
 }) {
+  const [search,find]=useState("")
+  const query=search.trim().toLowerCase()
   const key = "alter:questionnaires:v1:" + userId;
   const [items, setItems] = useState<Template[]>(() => {
     try {
@@ -112,7 +114,8 @@ export default function QuestionnaireLibrary({
       {!libraryOnly && <h3>Saved templates</h3>}
       {!draft ? (
         <>
-          <LayoutLibrary
+          {libraryOnly&&<div className="folio-search"><h2>My templates</h2><input type="search" aria-label="Search personal character templates" placeholder="Search layouts and questionnaires…" value={search} onChange={e=>find(e.target.value)}/></div>}
+          <LayoutLibrary query={query}
             sources={sources}
             fields={fields}
             userId={userId}
@@ -148,9 +151,14 @@ export default function QuestionnaireLibrary({
             <CommunityKits items={items} edit={edit} start={start} />
             </>}
           />
-          {items.map((t, i) => (
-            <div className="qb-row" key={t.name}>
-              <strong>{t.name}</strong>
+          {items.length>0&&<h3>Questionnaires</h3>}
+          {items.length>0&&!items.some(t=>t.name.toLowerCase().includes(query))&&<p>No matching questionnaires.</p>}
+          <div className="studio-grid">{items.map((t, i) => t.name.toLowerCase().includes(query)&&(
+            <article className="studio-card folio-form" key={t.name}>
+              <header><small>✧ Writing prompts · {t.sections.reduce((n,s)=>n+s.prompts.length,0)}</small>
+              <h3>{t.name}</h3><p>{t.sections[0]?.prompts[0]?.label}</p></header>
+              <details><summary>Preview questions</summary>{t.sections.map((s,j)=><section key={j}><strong>{s.name}</strong><ol>{s.prompts.map((q,k)=><li key={k}>{q.label} {q.required&&<small>· Required</small>}</li>)}</ol></section>)}</details>
+              <div className="qb-row">
               <button type="button" onClick={() => start(t)}>
                 Copy template
               </button>
@@ -166,7 +174,7 @@ export default function QuestionnaireLibrary({
               <button type="button" onClick={() => download(t)}>
                 Export
               </button>
-              <button
+              <button className="studio-delete"
                 type="button"
                 onClick={() => {
                   if (
@@ -179,8 +187,8 @@ export default function QuestionnaireLibrary({
               >
                 Delete
               </button>
-            </div>
-          ))}
+            </div></article>
+          ))}</div>
           {recovered.length > 0 && (
             <details>
               <summary>Recover from saved characters</summary>

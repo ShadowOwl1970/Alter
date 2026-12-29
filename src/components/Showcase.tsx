@@ -1,3 +1,4 @@
+import {NightSky} from "./AuthPanel"
 import CharacterRequest from "./CharacterRequest"
 import {WallBar,WallCard} from "./ShowcaseWall"
 import {worldBlocks} from "./worldPublishing"
@@ -112,8 +113,8 @@ export function Publish({kind,source,title,choices:available,canvas,theme,mode,a
  }
  return <>
   <button className="profile-primary sc-main" type="button" onClick={open} disabled={busy||preparing}>Share to Showcase</button>
-  <dialog className="sc sc-modal" onCancel={e=>{if(preparing||busy)e.preventDefault()}} ref={dialog} aria-label="Publish to Showcase">
-   <div className="sc-tools"><h2>Showcase</h2><button type="button" disabled={preparing||busy} onClick={()=>dialog.current?.close()}>Close</button></div>
+  <dialog className="sc sc-modal reveal-publish" onCancel={e=>{if(preparing||busy)e.preventDefault()}} ref={dialog} aria-label="Publish to Showcase">
+   <div className="sc-tools"><h2>{review?"Review post":"Share "+kind}</h2><button type="button" disabled={preparing||busy} onClick={()=>dialog.current?.close()}>Close</button></div>
    {busy&&<p role="status">Connecting…</p>}
    {message&&<p role="status">{message}</p>}
    {ready&&!busy&&(review?<><p>Anyone signed in to Alter can read the following post.</p>
@@ -182,7 +183,7 @@ function SaveTemplate({post}:{post:Post}){
   catch(e){report(problem(e))}finally{wait(false)}
  }
  return <><button type="button" className="sc-main" onClick={save} disabled={busy||saved}>{busy?"Saving…":saved?"Template saved":"Save template"}</button>
- {saved&&<span role="status">Studio → Community Templates → {post.kind==="character"?"Character":"World"} Templates</span>}
+ {saved&&<span role="status">Studio → Templates → {post.kind==="character"?"Character":"World"} Templates</span>}
  {error&&<span role="alert">{error}</span>}</>
 }
 import {supabase as wallClient} from "../lib/supabase"
@@ -224,6 +225,7 @@ export default function Showcase({initialCreator,initialPost,embedded=false,draw
   else window.scrollTo(0,0)
  }
  const [gallery,showGallery]=useState(drawer||(!initialCreator&&!initialPost))
+ const [stream,setStream]=useState(false)
  const filterPanel=useRef<HTMLDetailsElement>(null)
  const [filterRequest,requestFilters]=useState(0)
  useEffect(()=>{
@@ -362,10 +364,10 @@ export default function Showcase({initialCreator,initialPost,embedded=false,draw
   try{if(await unpublish(post))refresh()}catch(e){report(problem(e))}
  }
  const explore=wall&&!filters.creator&&!active
- return <section ref={feedRoot} className={active||(!gallery&&filters.creator)?"sc creative-feed":gallery?"sc creative-feed showcase-gallery":"sc creative-feed live-bento"}>
+ return <section ref={feedRoot} className={active||(!gallery&&(filters.creator||stream))?"sc creative-feed":gallery?"sc creative-feed showcase-gallery":"sc creative-feed live-bento"}>
   {wall&&<>
-   <header className="wall-heading">
-    <span aria-hidden="true">✦</span><div><h1>Community Showcase</h1><p>Discover characters, worlds, templates, and creative posts from the community.</p></div>
+   <header className="wall-heading exhibit">
+    <aside className="cast-sky" aria-hidden="true"><NightSky/></aside><div><small>✦ Community</small><h1>Showcase</h1><p>Explore characters, worlds and works in progress.</p></div>
     {explore&&<button onClick={()=>composer.current?.showModal()}>＋ Create Post</button>}
    </header>
    <dialog aria-label="Create Post" ref={composer} className="wall-compose">
@@ -377,7 +379,7 @@ export default function Showcase({initialCreator,initialPost,embedded=false,draw
    {active.allowCopy&&<SaveTemplate key={active.id} post={active}/>}
    {active.mine&&active.kind==="creative"&&!editing&&<button onClick={()=>edit(true)}>Edit post</button>}
    {active.mine&&<button className="sc-remove" onClick={()=>remove(active)}>{active.kind==="creative"?"Delete":"Unpublish"}</button>}</div>
-   <div className="so-post">
+   <div className="so-post exhibit-author">
     <button className="so-link" onClick={()=>visit(active.creator)}>View {active.byline}’s profile</button>
     <Reactions post={active} update={s=>{view(old=>old&&old.id===active.id?{...old,...s}:old);fill(old=>old.map(p=>p.id===active.id?{...p,...s}:p))}}/>
     <button onClick={()=>document.getElementById("showcase-comments")?.scrollIntoView()}>Comments</button>
@@ -386,7 +388,7 @@ export default function Showcase({initialCreator,initialPost,embedded=false,draw
    {editing?<Composer post={active} finish={()=>refresh(initial)} cancel={()=>edit(false)}/>:<Article post={active}/>}
    <Discussion refresh={()=>refresh(initial)} key={active.id} post={active} visit={visit}/>{active.mine&&active.kind!=="creative"&&<p>{active.kind==="character"?"Saved character edits update shared details automatically. Use Share to Showcase to change visibility or gallery images.":"Saving your world updates shared entries automatically. Use Share to Showcase to change visibility or gallery images."}</p>}</>:
    <>{profile&&<CreatorHeader drawer={drawer} open={read} visit={visit} key={profile.id} profile={profile} update={c=>identify(current=>current?.id===c.id?c:current)} back={()=>{refresh(previous)}}/>}
-   {explore&&<WallBar filters={filters} apply={refresh} grid={gallery} toggle={showGallery}/>}
+   {explore&&<WallBar filters={filters} apply={refresh} grid={gallery} stream={stream} toggle={(grid,live=false)=>{showGallery(grid);setStream(live)}}/>}
    {!embedded&&!explore&&<div className="showcase-view" role="group" aria-label="Showcase view">
     <button type="button" aria-pressed={!gallery} onClick={()=>showGallery(false)}>
      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M1 1h14v6H1zM1 9h14v6H1z"/></svg>Live feed
@@ -418,7 +420,7 @@ export default function Showcase({initialCreator,initialPost,embedded=false,draw
     {choice?.type==="report"&&<Safety kind="post" id={choice.post.id} creator={choice.post.creator} dismiss={()=>chooseAction(undefined)} refresh={()=>{chooseAction(undefined);refresh(initial)}}/>}
     {choice?.type==="message"&&choice.post.kind==="character"&&<CharacterRequest post={choice.post} close={()=>chooseAction(undefined)}/>}
     {choice?.type==="message"&&choice.post.kind!=="character"&&openChat&&findMatch&&<CreatorChat post={choice.post} openChat={openChat} findMatch={findMatch} close={()=>chooseAction(undefined)}/>}
-    <div ref={grid} className={gallery?(explore?"wall-grid":"showcase-tiles"):"feed-grid"}>{list.map((p,i)=>gallery&&explore?
+    <div ref={grid} className={stream&&explore&&!gallery?"feed-grid exhibit-stream":gallery?(explore?"wall-grid":"showcase-tiles"):"feed-grid"}>{list.map((p,i)=>gallery&&explore?
      <WallCard action={type=>chooseAction({type,post:p})} key={p.id+":"+p.revision} post={p} read={read} visit={visit} update={s=>updateCard(p.id,s)}/>
      :gallery?
      <button type="button" className="showcase-tile" key={p.id} onClick={()=>read(p.id)}>
@@ -429,7 +431,7 @@ export default function Showcase({initialCreator,initialPost,embedded=false,draw
       <strong>{p.title}</strong>
       <small>{p.kind==="creative"?"Post":p.kind==="world"?"World":"Character"} · {p.byline}</small>
      </button>
-     :filters.creator?<article className="creative-post" key={p.id}>
+     :filters.creator||stream?<article className="creative-post" key={p.id}>
      <header>
       <button className="feed-author" onClick={()=>visit(p.creator)}>
        {p.avatar?<img alt="" src={p.avatar}/>:<b>{Array.from(p.byline)[0]}</b>}

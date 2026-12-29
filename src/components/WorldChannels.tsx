@@ -1,3 +1,4 @@
+import {Fragment} from "react"
 import {ReportMessage} from "./Activity"
 import ChannelControls from "./ChannelControls"
 import { compress } from "./compressArtwork";
@@ -196,7 +197,7 @@ export default function WorldChannels({
                 {current && (
                   <>
                     <div className="wr-top">
-                      <strong># {current.name}</strong>
+                      <strong>{current.name}</strong><span className="mail-lane">{current.kind==="IC"?"In character":current.kind==="OOC"?"Out of character":"Information"}</span>
                     </div>
                     <Thread
                       key={current.id}
@@ -632,8 +633,10 @@ function Thread({
                 : "No messages yet."}
           </p>
         )}
-        {posts.map((p) => (
-          <article key={p.id} data-mine={p.mine}>
+        {posts.map((p,index) => (
+          <Fragment key={p.id}>
+          {channel.kind!=="NOTES"&&(!index||new Date(posts[index-1].created).toDateString()!==new Date(p.created).toDateString())&&<time className="mail-date" dateTime={p.created}>{new Date(p.created).toLocaleDateString(undefined,{dateStyle:"medium"})}</time>}
+          <article data-mine={p.mine}>
             {channel.kind === "IC" && (
               <span className="wr-avatar">
                 {p.portrait ? (
@@ -726,7 +729,7 @@ function Thread({
                 ))}
               </div>
             )}
-          </article>
+          </article></Fragment>
         ))}
       </div>
       {guide && (
@@ -872,7 +875,7 @@ function Thread({
               rows={1}
               maxLength={4000}
               disabled={busy}
-              placeholder={"Message #" + channel.name}
+              placeholder={channel.kind==="NOTES"?"Add a shared note…":channel.kind==="IC"?"Write in "+channel.name+"…":"Message #"+channel.name}
               aria-label={
                 channel.kind === "NOTES" ? "Shared note" : "World message"
               }

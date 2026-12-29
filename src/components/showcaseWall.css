@@ -84,3 +84,33 @@
 .sc .wall-compose .sc-tools{gap:8px;flex-wrap:wrap}
 .sc .wall-compose .sc-tools small{flex-basis:100%;order:-1}
 @container main (max-width:560px){.wall-heading.exhibit>div{display:block;min-width:0}.wall-heading.exhibit button{width:100%}.sc .wall-options select{min-width:0;flex:1;padding-inline:6px}.sc .wall-options button{padding:7px}.wall-options{gap:4px}}
+
+/* Showcase composer */
+.sc dialog.wall-compose:has(.quill){width:min(610px,94vw);padding:0;border:1px solid #514364;background:#1b1829;border-radius:24px;box-shadow:0 24px 90px #090313aa;color:#f9f6ff}
+.sc .quill.creative-compose{--pad:clamp(16px,4vw,30px);padding:0;border:0;background:#1b1829;color:#f9f6ff;overflow:hidden;border-radius:inherit;container:quill / inline-size;font:15px/1.5 system-ui,sans-serif}
+.sc .quill>fieldset{min-width:0;margin:0;border:0;padding:0 var(--pad) var(--pad)}
+.quill-head,.quill-author,.quill-tools,.quill-actions{display:flex;align-items:center;gap:12px}
+.quill-head{margin:0 calc(-1 * var(--pad));padding:22px var(--pad);justify-content:space-between;border-bottom:1px solid #c69bff22;background:radial-gradient(circle at 69% 25%,#f0d7ff 1px,transparent 1.6px),radial-gradient(circle at 56% 65%,#d8c9ff 1px,transparent 1.6px),radial-gradient(circle at 84% 53%,#f6cfff 1px,transparent 2px),radial-gradient(ellipse at 71% 135%,#805598,#3d2a63 44%,transparent 76%),#251c39}
+.quill-head span{font:700 11px system-ui;letter-spacing:.18em;text-transform:uppercase;color:#dbbaff}
+.sc .quill-head h2{font:normal 34px/1.12 Georgia,serif;letter-spacing:-.035em;color:white;margin:5px 0 0}
+.sc .quill-head button{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;padding:0;color:#fff;border:1px solid #fff3;background:#180f2855}
+.quill-author{margin:20px 0;line-height:1.4;overflow-wrap:anywhere}
+.quill-author b{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#dcbcff,#9464d4);color:#26133e;font:22px Georgia}
+.quill-author span{display:block;font:13px/1.6 system-ui;color:#c0b9d1}
+.quill-page{padding:16px 18px 6px;border-radius:16px;background:#131020;border:1px solid #493d60}
+.quill-page:focus-within{border-color:#a97adb}
+.sc .quill .quill-page>input:not([type=checkbox]),.sc .quill .quill-page>textarea{display:block;width:100%;margin:0;border:0;background:none;padding:4px 0;outline:none;box-shadow:none;color:#fff;border-radius:0}
+.sc .quill .quill-page>input:not([type=checkbox]){font:600 19px/1.5 system-ui}
+.sc .quill .quill-page>textarea{font:16px/1.65 system-ui;min-height:120px;margin:6px 0;resize:vertical}
+.quill .quill-page>input::placeholder{color:#d3c8e5}
+.quill .quill-page>textarea::placeholder{color:#aba2bc}
+.quill-tools{border-top:1px solid #39304a;padding-top:5px;gap:8px;flex-wrap:wrap}
+.sc .quill .quill-tools button,.sc .quill .quill-cancel{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px;background:none;border:0;color:#dbbaff;font:500 14px system-ui}
+.quill-tools span{margin-left:auto;color:#b6abc8;font-size:12px}
+.quill-actions{margin-top:22px;justify-content:flex-end;flex-wrap:wrap}
+.sc .quill .quill-actions button{margin:0;min-height:44px;border-radius:24px;font:600 14px system-ui}
+.sc .quill .quill-actions .quill-cancel{margin-right:auto;color:#cfc7df}
+.sc .quill .quill-actions .sc-main{background:linear-gradient(120deg,#7740bf,#9652d1);border-color:#aa71ef;color:white;min-width:98px}
+.sc .quill button:enabled:hover{background-color:#49335e;color:white}
+.sc .quill button:focus-visible{outline:2px solid #d9acff;outline-offset:2px}
+@container quill (max-width:440px){.quill-actions{gap:6px}.sc .quill .quill-actions button{padding:8px 10px;font-size:13px}.sc .quill .quill-actions .sc-main{min-width:68px}.quill-tools{gap:2px}.quill-page{padding:12px 10px 4px}.quill-tools span{font-size:11px}.quill-author{margin:14px 0}}

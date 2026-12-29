@@ -33,3 +33,31 @@
 .template-example details {margin:12px 0}
 .template-example summary {cursor:pointer}
 .alter-studio .sc-saved {border-bottom:0;margin-bottom:0;padding-bottom:0}
+
+.folio-head{position:relative;isolation:isolate;padding:clamp(20px,3cqw,36px);border-radius:21px;border:1px solid #b19ae452;color:#faf5ff}
+.folio-head small,.folio-form header small{text-transform:uppercase;font:700 11px system-ui;letter-spacing:.16em;color:#e4cbff}
+.folio .folio-head h1{font:normal clamp(36px,4cqw,52px)/1.12 Georgia,serif;letter-spacing:-.04em;margin:6px 0;color:white}
+.folio-head p{margin:0;max-width:46ch;line-height:1.55;color:#ebe2ff}
+.folio-nav,.folio-search{display:flex;align-items:center;gap:8px;margin:20px 0}
+.folio-nav{overflow:auto;padding:4px 1px 14px;border-bottom:1px solid #9879c652}
+.folio .folio-nav button{font:600 14px system-ui;background:#241e36;border:1px solid #56466c;color:#ded4f4;border-radius:40px;padding:11px 20px;cursor:pointer}
+.folio .folio-nav button[aria-current],.folio .qb .studio-card .qb-row>button:first-child{background:linear-gradient(110deg,#6735a8,#8944bf);border-color:#bc84f3;color:white}
+.folio .folio-nav button:hover{border-color:#ce9fff}
+.folio-search{justify-content:space-between;flex-wrap:wrap}
+.folio .folio-search h2,.folio .studio-card>strong,.folio .folio-form header h3,.folio .sc-story>h3{font:normal 26px/1.22 Georgia,serif;margin:6px 0;overflow-wrap:anywhere}
+.folio .qb .folio-search input{width:min(100%,350px);border-radius:30px;padding:12px 18px;margin:0;background:#191529;border:1px solid #685781;color:#fff}
+.folio .studio-grid,.folio .rp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;align-items:start}
+.folio .studio-grid:empty{display:none}
+.folio .studio-grid .studio-card,.folio .rp-grid .sc-story{background:#211b33;border:1px solid #504265;color:#faf5ff;border-radius:19px;padding:16px;min-width:0;overflow-wrap:anywhere}
+.folio .folio-form header,.folio .studio-grid .template-example button.template-image{background:radial-gradient(ellipse at 100% 0%,#80509c,transparent 60%),linear-gradient(135deg,#3e2862,#19112e);border-radius:14px}
+.folio-form header{padding:20px}
+.folio-form header p{color:#e4d8ff;line-height:1.55;margin-bottom:0}
+.folio .studio-card details{margin:13px 0;color:#dfccff}
+.folio .studio-card summary{cursor:pointer;padding:7px 0}
+.folio .studio-card .qb-row{display:flex;flex-wrap:wrap;gap:8px}
+.folio .studio-card .qb-row button{flex:auto;font-size:14px;min-height:42px}
+.folio .studio-grid button.template-image{aspect-ratio:16/9}
+.folio .template-image img{object-fit:cover}
+.folio .rp .alter-studio-header>div:first-child{display:none}
+.folio .rp .alter-studio-header:not(:has(.alter-library-actions)){display:none}
+@container main (max-width:480px){.folio .folio-nav button{flex:auto;padding:11px 9px;font-size:13px}.folio .folio-nav{gap:4px}}

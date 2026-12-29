@@ -28,3 +28,20 @@ export default function StudioTemplatePreview({title,preview,meta,children,open,
     </div>
   </article>
 }
+
+import {NightSky} from "./AuthPanel"
+
+export function TemplateShelves({shelf,choose}:{shelf:string;choose:(name:string)=>void}){
+ const groups=["Character","World","Roleplay"]
+ return <>
+  <header className="folio-head">
+   <div className="cast-sky" aria-hidden="true"><NightSky/></div>
+   <small>✦ Studio</small><h1>Templates</h1>
+   <p>{shelf==="Character Templates"?"Build a character from a Canvas layout or a set of writing prompts.":shelf==="World Templates"?"Give a new setting the structure of a world you love.":"Start your next inquiry from one you saved in Match."}</p>
+  </header>
+  <nav className="folio-nav" aria-label="Template collections">{groups.map(group=>{
+   const label=group+" Templates"
+   return <button key={label} type="button" aria-current={shelf===label?"page":undefined} onClick={()=>choose(label)}>{group}s</button>
+  })}</nav>
+ </>
+}

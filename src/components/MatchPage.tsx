@@ -1,7 +1,9 @@
 import {useEffect,useRef,useState} from "react"
 import {supabase} from "../lib/supabase"
-import {api,Inquiry,Work,type Item,type Choice} from "./Roleplays"
+import Roleplays,{api,Inquiry,Work,type Item,type Choice} from "./Roleplays"
 import {matchOptions,swipe,type Action} from "./matchLogic"
+import {NightSky} from "./AuthPanel"
+import {groups} from "./writingChoices"
 import "./matchPage.css"
 
 type Story=Item&{decision?:"draft"|"skip";token?:string;message?:string;attachment?:string;changed?:string}
@@ -41,11 +43,11 @@ function Application({item,close,success}:{item:Story;close:()=>void;success:(te
   }catch(e){fail(problem(e));wait(false)}
  }
  return <dialog className="sc-modal match-editor" ref={dialog} aria-labelledby="match-title" onCancel={e=>{e.preventDefault();cancel()}}>
-  <small>APPLICATION TO {item.pen}</small>
-  <h2 id="match-title">{item.title}</h2>
+  <header className="mc-letter"><small>✦　Application to {item.pen}</small>
+  <h2 id="match-title">{item.title}</h2></header>
   <details><summary>Review inquiry</summary><Inquiry item={item}/></details>
   <label>Your message<textarea rows={6} maxLength={1000} disabled={busy} placeholder="Introduce yourself and share a scene you’d love to write…" value={note} onChange={e=>write(e.target.value)}/></label>
-  <small>{note.length} / 1,000</small>
+  <small className="mc-count">{note.length} / 1,000</small>
   <label>Published character (optional)<select value={post} disabled={busy} onChange={e=>pick(e.target.value)}>
    <option value="">No character attached</option>
    {post&&!choices.some(c=>c.id===post)&&<option value={post}>Current character</option>}
@@ -85,17 +87,17 @@ function StoryCard({item:i,deck,busy,act,edit,visit,copy}:{item:Story;deck:boole
    if(!s||s.id!==e.pointerId)return
    const action=swipe(e.clientX-s.x,e.clientY-s.y,e.currentTarget.clientWidth)
    reset()
-   if(action&&!busy)act(action)
+   if(action&&!busy&&ready)act(action)
   }}>
   <header className="mc-cover">
+   <div className="mc-sky" aria-hidden="true"><NightSky/></div>
    <small>{i.response||i.state} {i.decision==="skip"?" · Skipped":i.decision==="draft"?" · Draft saved":""}</small>
    <h2>{i.title}</h2>
    <button className="mc-author" onClick={()=>visit(i.creator)}><b>{Array.from(i.pen||"✦")[0]}</b>{i.pen} {i.username&&<span>@{i.username}</span>}</button>
    {!!dx&&<strong className="mc-hint">{dx<0?"← Skip":"Save draft →"}</strong>}
   </header>
   <div className="mc-body">
-   <div className="mc-tags">{tags.map(t=><span key={t}>{t}</span>)}</div>
-   {common.length>0&&<p className="mc-common">✦ In common · {common.join(" · ")}</p>}
+   <div className="mc-story"><div className="mc-tags">{tags.map(t=><span key={t}>{t}</span>)}</div>
    {i.details?.warnings&&<p className="mc-warning">Content warnings · {i.details.warnings}</p>}
    <p className="mc-pitch">{i.pitch}</p>
    <details><summary>Full inquiry</summary><Inquiry item={i}/></details>
@@ -104,11 +106,18 @@ function StoryCard({item:i,deck,busy,act,edit,visit,copy}:{item:Story;deck:boole
     {i.post&&<Work id={i.post}/>}
     {i.copyable&&i.state!=="closed"&&<button disabled={busy} onClick={copy}>Save template</button>}
    </div>
+   </div>
+   <aside className="mc-fit">
+    <h3>Writing together</h3>
+    {common.length>0&&<div className="mc-common"><strong>✦ In common</strong><div className="mc-tags">{common.map(t=><span key={t}>{t}</span>)}</div></div>}
+    {i.traits?.perspectives?.length?<p><strong>Perspective</strong>{i.traits.perspectives.join(" · ")}</p>:null}
+    <p><strong>Partner preferences</strong>{i.preferences||"No preferences listed."}</p>
+   </aside>
    {i.decision==="draft"&&<div className="mc-note"><small>YOUR PRIVATE DRAFT</small><p>{i.message||"No message written yet."}</p></div>}
    <footer>
     {deck&&<button disabled={busy} onClick={()=>act("skip")}>← Skip</button>}
     {i.decision&&<button disabled={busy} onClick={()=>{if(i.decision==="skip"||confirm("Delete this private application draft?"))act("clear")}}>{i.decision==="skip"?"Restore":"Discard draft"}</button>}
-    {ready&&i.decision!=="draft"&&<button disabled={busy} className="sc-main" onClick={()=>act("draft")}>♡ Save draft →</button>}
+    {ready&&i.decision!=="draft"&&<button disabled={busy} className="sc-main" onClick={()=>act("draft")}>♡ Save draft</button>}
     {ready&&<button disabled={busy} className={i.decision==="draft"?"sc-main":""} onClick={edit}>{i.decision==="draft"?"Continue application":"Write application"}</button>}
     {!ready&&<small>{i.response?"Already submitted":"Applications paused"}</small>}
    </footer>
@@ -117,6 +126,7 @@ function StoryCard({item:i,deck,busy,act,edit,visit,copy}:{item:Story;deck:boole
 }
 
 export default function MatchPage({visit,inbox}:Context){
+ const [mine,manage]=useState(false)
  const [tab,select]=useState<Tab>("discover")
  const [query,search]=useState("")
  const [format,filter]=useState("")
@@ -157,8 +167,9 @@ export default function MatchPage({visit,inbox}:Context){
   finally{wait(false)}
  }
  const deck=tab==="discover"
+ if(mine)return <section className="sc match-page mc-mine"><button onClick={()=>{manage(false);refresh()}}>← Back to Match</button><Roleplays mode="studio"/></section>
  return <section className="sc rp match-page">
-  <header className="mc-heading"><div><h1>Match</h1><p>Find your next writing partner.</p></div><button onClick={inbox}>Roleplay inquiries →</button></header>
+  <header className="mc-heading"><div><small>✦　Discovery</small><h1>Match</h1><p>Find your next writing partner.</p></div><div className="mc-shortcuts"><button onClick={inbox}>Applications →</button><button className="sc-main" disabled={busy} onClick={()=>manage(true)}>My roleplays</button></div></header>
   <div className="mc-bar">
    <nav aria-label="Match views">{(Object.keys(tabs) as Tab[]).map(t=><button key={t} disabled={busy} aria-pressed={t===tab} onClick={()=>go(t)}>{tabs[t]}</button>)}</nav>
    <input type="search" disabled={busy} aria-label="Search roleplays" placeholder="Search stories, genres or writers" value={query} onChange={e=>{search(e.target.value);refresh("",true)}}/>
@@ -167,6 +178,9 @@ export default function MatchPage({visit,inbox}:Context){
    </select>
    <button aria-label="Refresh Match" title="Refresh Match" disabled={busy} onClick={()=>refresh()}>↻</button>
   </div>
+  <details className="mc-quick"><summary>Quick search by genre or writing style</summary>
+   {["genres","writing_styles"].map(k=><div key={k}>{groups[k].map(t=><button key={t} disabled={busy} aria-pressed={query===t} onClick={()=>{search(query===t?"":t);refresh("",true)}}>{t}</button>)}</div>)}
+  </details>
   <div className="mc-status" role="status">{busy?"Saving…":notice||(!rows&&!error?"Finding stories…":deck?"Swipe left to skip or right to save a private draft.":tab==="all"?"Newest first, including skipped inquiries.":"Only you can see these applications.")}
    {last&&!busy&&<button onClick={()=>act(last,"clear")}>Undo</button>}</div>
   {error&&<p role="alert">{error}</p>}

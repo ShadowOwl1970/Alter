@@ -23,6 +23,7 @@ export function Composer({
   const [preview,review]=useState<string[]>()
   const [title, name] = useState(post?.title ?? "");
   const [body, write] = useState(post?.intro ?? "");
+  const [showTags,toggleTags]=useState(!!post?.tags?.length)
   const [tags, tag] = useState(post?.tags?.join(", ") ?? "");
   const [art, set] = useState<SharedArt[]>(post?.art ?? []);
   const [error, fail] = useState("");
@@ -80,18 +81,24 @@ export function Composer({
   }
   return (
     <form
-      className="creative-compose"
+      className="creative-compose quill"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
       }}
     >
       <fieldset disabled={!!busy}>
-        <legend>{post ? "Edit post" : "Share your work"}</legend>
+        <header className="quill-head">
+          <div><span>✦　Showcase</span><h2>{preview?"Post preview":post?"Edit post":"Create post"}</h2></div>
+          {cancel&&<button type="button" aria-label="Close composer" onClick={cancel}><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>}
+        </header>
+        <div className="quill-author"><b aria-hidden="true">{Array.from(pen)[0]||"✦"}</b><div><strong>{pen}</strong><span>Visible to signed-in writers</span></div></div>
         {preview?<Article post={{kind:"creative",title:title.trim()||"Creative update",byline:pen,intro:body.trim(),tags:preview,art,entries:[]}}/>:<>
+        <div className="quill-page">
+        <input aria-label="Post title (optional)" placeholder="Add a title (optional)" maxLength={150} value={title} onChange={e=>name(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.currentTarget.parentElement?.querySelector("textarea")?.focus()}}}/>
         <textarea
           aria-label="Post text"
-          placeholder="What are you working on? Share a sketch, a scene, or an update…"
+          placeholder="Share a scene, a sketch, or what you’re working on…"
           maxLength={12000}
           value={body}
           onChange={(e) => write(e.target.value)}
@@ -126,25 +133,18 @@ export function Composer({
             ))}
           </div>
         )}
-        <details>
-          <summary>Title and tags (optional)</summary>
-          <label>
-            Title
-            <input
-              maxLength={150}
-              value={title}
-              onChange={(e) => name(e.target.value)}
-            />
-          </label>
-          <label>
-            Tags
-            <input
-              placeholder="sketch, work in progress"
-              value={tags}
-              onChange={(e) => tag(e.target.value)}
-            />
-          </label>
-        </details>
+        {showTags&&<label>Tags<input placeholder="Fantasy, worldbuilding, sketch" value={tags} onChange={e=>tag(e.target.value)}/></label>}
+        <div className="quill-tools">
+          <button type="button" disabled={art.length>=maxArt} onClick={()=>picker.current?.click()}>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m4 18 5-5 3 3 5-6 4 5"/></svg>
+            Images {art.length}/4
+          </button>
+          <button type="button" aria-expanded={showTags} onClick={()=>toggleTags(!showTags)}>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M10 3 6 21M18 3l-4 18M3 9h18M2 15h18"/></svg>
+            Tags{tags.trim()?" · "+tags.split(",").filter(t=>t.trim()).length:""}
+          </button>
+          <span>{body.length.toLocaleString()} / 12,000</span>
+        </div></div>
         <input
           hidden
           ref={picker}
@@ -157,24 +157,12 @@ export function Composer({
           }}
         />
         </>}
-        <div className="sc-tools">
-          {!preview&&<button
-            type="button"
-            disabled={art.length >= maxArt}
-            onClick={() => picker.current?.click()}
-          >
-            ＋ Images · {art.length}/4
-          </button>}
+        <div className="quill-actions">
+          {cancel&&<button type="button" className="quill-cancel" onClick={cancel}>Cancel</button>}
           <button type="button" disabled={!body.trim()&&!art.length} onClick={()=>{
             try{fail("");review(preview?undefined:parseTags(tags))}
             catch(e){fail(problem(e))}
           }}>{preview?"Back to editing":"Preview post"}</button>
-          <small>{pen} · Visible to signed-in writers</small>
-          {cancel && (
-            <button type="button" onClick={cancel}>
-              Cancel
-            </button>
-          )}
           <button
             className="sc-main"
             disabled={!pen || (!body.trim() && !art.length)}

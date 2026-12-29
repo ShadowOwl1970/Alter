@@ -221,8 +221,10 @@ export default function LayoutLibrary({
   fields,
   start,
   sources,
+  query="",
   questionTools,
 }: {
+  query?:string;
   questionTools?: React.ReactNode;
   sources: Character[];
   userId: string;
@@ -427,7 +429,9 @@ export default function LayoutLibrary({
         </>}
       </div>}
       {error && <p role="alert">{error}</p>}
-      <div className="studio-grid">{items.map((t) => (
+      {items.length>0&&<h3>Canvas layouts</h3>}
+      {items.length>0&&!items.some(t=>t.name.toLowerCase().includes(query))&&<p>No matching layouts.</p>}
+      <div className="studio-grid">{items.filter(t=>t.name.toLowerCase().includes(query)).map((t) => (
         <div className="qb-question studio-card" key={t.id}>
           <CardPreview key={t.snapshot||t.id} owner={userId} t={t} fields={fields}/>
           <strong>{t.name}</strong>

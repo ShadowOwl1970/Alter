@@ -1,3 +1,4 @@
+import {Fragment} from "react"
 import {shortStamp,inboxColor} from "./inboxDisplay"
 import {requestRoom} from "./requestRouting"
 import {ReportMessage} from "./Activity"
@@ -288,6 +289,8 @@ export default function Conversations({
   const [inviteError, inviteFail] = useState("");
   const [joining, join] = useState(false);
   const compact = !!recent;
+  const [focused,focus]=useState(false)
+  const focusControl=<button type="button" className="mail-focus" aria-pressed={focused} onClick={()=>focus(!focused)}>{focused?"Show list":"Hide list"}</button>
   const [worldDrafts]=useState(()=>new Map<string,Record<string,string>>())
   const [worlds,setWorlds]=useState<WorldRoom[]>([])
 
@@ -478,19 +481,20 @@ export default function Conversations({
     <input type="search" aria-label={joined?"Find a world":"Search conversations"} placeholder={joined?"Find a world…":"Search conversations…"} value={search} onChange={e=>setSearch(e.target.value)}/>
     {!joined&&<div>{["All","1x1","Group","Unread","Pinned"].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f==="1x1"?"1×1":f}</button>)}</div>}
   </div>
-  if(world)return <div className="world-inbox">
+  if(world)return <div className="world-inbox" data-focus={focused}>
     <aside className="world-menu" aria-label="Switch worlds">{tools}
       {cards}
       {!visible?.length&&!matchingWorlds.length&&<p>No matches</p>}
     </aside>
     <div className="world-pane">
      <button onClick={()=>select(undefined)}>← All worlds</button>
+     {focusControl}
      {error&&<p role="alert">{error}</p>}
      <WorldChannels key={world.code} historyKey={"alter:channel:"+user+":"+world.code} room={world} characters={characters} cache={worldDrafts} inline/>
     </div>
   </div>
   return (
-    <section className="conversations" aria-label={room?.title}>
+    <section className="conversations" data-focus={focused} aria-label={room?.title}>
 
       {error && <p role="alert">{error}</p>}
       {!rooms && !error && <p role="status">Loading conversations…</p>}
@@ -550,6 +554,7 @@ export default function Conversations({
             {portrait(room)}
             <div><h2 ref={roomTitle} tabIndex={-1}>{room.title}</h2>
              <small>{room.format==="1x1"?"1×1":room.format} · {names(room)}</small></div>
+            {focusControl}
             {!joined&&<button aria-pressed={pins.includes(room.id)} title="Pin on this device" aria-label="Pin conversation" onClick={()=>pin(room.id)}>{pins.includes(room.id)?"★":"☆"}</button>}
           </div>
           {["Group", "World"].includes(room.format) ? (
@@ -565,8 +570,7 @@ export default function Conversations({
           ) : null}
           {["Group", "World"].includes(room.format) && (
             <small>
-              Writers accepted later can read this room’s history, including
-              shared notes.
+              New members can read past messages and shared notes.
             </small>
           )}
           <nav className="sc-tools" aria-label="Conversation channels">
@@ -1067,8 +1071,10 @@ export function Thread({
                 : "Introduce yourself or plan the story out of character."}
           </p>
         )}
-        {rows?.map((m) => (
-          <div className="chat-line" data-own={m.mine} key={m.id}>
+        {rows?.map((m,index) => (
+          <Fragment key={m.id}>
+          {!notes&&(!index||new Date(rows[index-1].created).toDateString()!==new Date(m.created).toDateString())&&<time className="mail-date" dateTime={m.created}>{new Date(m.created).toLocaleDateString(undefined,{dateStyle:"medium"})}</time>}
+          <div className="chat-line" data-own={m.mine}>
             <div className="line-avatar" aria-hidden="true">
               {m.portrait ? <img src={m.portrait} alt=""/> : Array.from(m.persona||m.pen||"?")[0]}
             </div>
@@ -1134,7 +1140,7 @@ export function Thread({
             )}
           </article>
           {!m.removed&&!!m.reactions?.length&&<div className="line-emoji">{m.reactions.map(r=><button key={r.emoji} type="button" aria-pressed={r.mine} disabled={busy} onClick={()=>react(m,r.emoji)}>{r.emoji} {r.amount}</button>)}</div>}
-          </div></div>
+          </div></div></Fragment>
         ))}
         </div>
       </div>
@@ -1147,7 +1153,7 @@ export function Thread({
       >
         {error && <p role="alert">{error}</p>}
         {ic && (
-          <label>
+          <label className="mail-persona">
             Write as
             <select
               disabled={busy}
@@ -1180,7 +1186,7 @@ export function Thread({
             rows={1}
             maxLength={12000}
             aria-label={channel+" message"}
-            placeholder={notes?"Add a shared note…":"Message #"+channel}
+            placeholder={notes?"Add a shared note…":ic?(persona?"Write as "+persona+"…":"Choose a character above…"):channel==="OOC"?"Message out of character…":"Message #"+channel}
             value={body}
             onChange={e=>change({body:e.target.value})}
             onKeyDown={e=>{

@@ -1,4 +1,4 @@
-import {CharacterPreview,PostMedia} from "./ShowcaseArticle"
+import Article,{CharacterPreview,PostMedia} from "./ShowcaseArticle"
 import { useContext, useEffect, useRef, useState } from "react";
 import { PenName } from "./penName";
 import { parseTags } from "./discovery";
@@ -20,6 +20,7 @@ export function Composer({
   cancel?: () => void;
 }) {
   const pen = useContext(PenName);
+  const [preview,review]=useState<string[]>()
   const [title, name] = useState(post?.title ?? "");
   const [body, write] = useState(post?.intro ?? "");
   const [tags, tag] = useState(post?.tags?.join(", ") ?? "");
@@ -64,6 +65,7 @@ export function Composer({
         byline: pen,
         tags: parseTags(tags),
       });
+      review(undefined);
       source.current = "";
       write("");
       set([]);
@@ -86,6 +88,7 @@ export function Composer({
     >
       <fieldset disabled={!!busy}>
         <legend>{post ? "Edit post" : "Share your work"}</legend>
+        {preview?<Article post={{kind:"creative",title:title.trim()||"Creative update",byline:pen,intro:body.trim(),tags:preview,art,entries:[]}}/>:<>
         <textarea
           aria-label="Post text"
           placeholder="What are you working on? Share a sketch, a scene, or an update…"
@@ -153,14 +156,19 @@ export function Composer({
             e.target.value = "";
           }}
         />
+        </>}
         <div className="sc-tools">
-          <button
+          {!preview&&<button
             type="button"
             disabled={art.length >= maxArt}
             onClick={() => picker.current?.click()}
           >
             ＋ Images · {art.length}/4
-          </button>
+          </button>}
+          <button type="button" disabled={!body.trim()&&!art.length} onClick={()=>{
+            try{fail("");review(preview?undefined:parseTags(tags))}
+            catch(e){fail(problem(e))}
+          }}>{preview?"Back to editing":"Preview post"}</button>
           <small>{pen} · Visible to signed-in writers</small>
           {cancel && (
             <button type="button" onClick={cancel}>

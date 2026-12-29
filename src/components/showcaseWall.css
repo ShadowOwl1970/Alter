@@ -55,3 +55,32 @@
 .wall-card:has(.wall-pop){overflow:visible;z-index:3}
 .sc .wall-grid .wall-card .wall-pop button{padding:10px 14px;font-size:14px;white-space:nowrap}
 .wall-card .wall-pop{width:max-content}
+
+.wall-heading.exhibit{isolation:isolate;position:relative;padding:clamp(20px,3cqw,36px);border:1px solid #ac82e558;border-radius:21px;color:white;display:flex;flex-wrap:wrap}
+.exhibit .cast-sky{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;background:radial-gradient(ellipse at 62% 120%,#e29dc4,#624090 38%,#211537 75%)}
+.exhibit .access-sky{position:absolute;inset:0 0 0 auto;width:75%;height:100%}
+.exhibit .cast-sky:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#24183d 10%,#291b48c2 33%,transparent 63%,#251642d6)}
+.moon-main .wall-heading.exhibit h1{color:#fff;font:normal clamp(38px,4cqw,54px)/1.08 Georgia,serif;letter-spacing:-.045em;margin:6px 0}
+.wall-heading.exhibit p{color:#eee2ff}
+.exhibit small,.exhibit-kind{letter-spacing:.15em;font:700 11px/1.4 system-ui;text-transform:uppercase;color:#e1ccff}
+.sc .wall-heading.exhibit button,.sc .wall-bar nav button{border-radius:32px}
+.exhibit-kind{display:block;color:var(--purple);margin:16px 44px 0 15px;font-size:10px}
+.wall-open:has(.wall-glyph) .exhibit-kind{margin-left:60px}
+.wall-card .wall-open strong{font:normal 25px/1.18 Georgia,serif;margin:5px 16px 7px}
+.wall-card footer{border-top:var(--line);margin-top:8px}
+.wall-card{border-radius:19px}
+.wall-bar{margin:16px 0;gap:8px}
+.sc .wall-bar nav button{padding:9px 13px}
+.moon-main .creative-feed .exhibit-stream{max-width:760px;margin:0 auto;gap:24px}
+.exhibit-stream .creative-post,.creative-feed>.sc-story,.sc.reveal-publish,.sc .wall-compose{border-radius:21px;box-shadow:0 12px 36px #09051c22}
+.exhibit-stream .creative-post{padding:clamp(14px,2cqw,26px);background:var(--surface);border:var(--line);color:var(--text);min-width:0}
+.exhibit-stream .creative-post .feed-title,.creative-feed>.sc-story>h2,.reveal-publish>.sc-tools h2,.wall-compose legend{font:normal clamp(26px,3cqw,36px)/1.18 Georgia,serif;letter-spacing:-.025em}
+.exhibit-stream .creative-post>footer,.exhibit-author{padding-top:14px;border-top:var(--line)}
+.exhibit-stream .creative-post>footer button,.sc .wall-compose .sc-tools button,.sc.reveal-publish .sc-tools button{border-radius:24px;min-height:42px}
+.sc .wall-compose textarea,.sc .wall-compose input:not([type=file]){border:var(--line);border-radius:14px;background:var(--background);color:var(--text);padding:14px}
+.sc .wall-compose textarea{min-height:148px;line-height:1.6}
+.sc .wall-compose legend{color:var(--text);margin-bottom:15px}
+.sc.reveal-publish .sc-visibility,.sc .wall-compose details{padding:14px;border:1px solid #917ab857;border-radius:14px;margin:12px 0}
+.sc .wall-compose .sc-tools{gap:8px;flex-wrap:wrap}
+.sc .wall-compose .sc-tools small{flex-basis:100%;order:-1}
+@container main (max-width:560px){.wall-heading.exhibit>div{display:block;min-width:0}.wall-heading.exhibit button{width:100%}.sc .wall-options select{min-width:0;flex:1;padding-inline:6px}.sc .wall-options button{padding:7px}.wall-options{gap:4px}}

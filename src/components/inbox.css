@@ -121,3 +121,54 @@
  .mail .chat-line .line-main header:has(+.line-more){padding-right:42px;min-height:25px}
  .mail .chat-line .line-more{width:39px;right:0;padding:3px;top:-5px}
 }
+
+/* Writing desk */
+.moon-main .mail-head h1{font:normal clamp(31px,3cqw,42px)/1.1 Georgia,serif;letter-spacing:-.04em}
+.mail .mail-head>svg{padding:9px;width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,#9b65eb40,#753dc41c);box-sizing:border-box}
+.mail .mail-head button,.mail .mail-tabs button,.mail .room-heading nav.sc-tools button{border-radius:28px;font:500 14px system-ui;min-height:39px}
+.mail .mail-tabs{background:none;border:0;border-bottom:var(--line);border-radius:0;padding:2px 0 11px;gap:8px;margin-bottom:12px}
+.mail .mail-tabs button{flex:none;padding:9px 18px}
+.mail .mail-tabs button[aria-pressed=true],.mail .room-heading>nav button:is([aria-pressed=true],[aria-expanded=true]){background:linear-gradient(115deg,#6534a4,#8848bd);color:white}
+.mail .mail-title h2{font:normal clamp(21px,2.2cqw,29px)/1.15 Georgia,serif;letter-spacing:-.02em}
+.mail .room-heading,.mail .world-inline .wr-shell>.wr-top{background:radial-gradient(ellipse at 82% 0%,#9958d42b,transparent 65%),var(--surface)}
+.mail .world-inline .wr-shell>.wr-top{color:var(--text)}
+.mail .mail-title button,.mail .world-inline .wr-top button{background:transparent;border:var(--line);border-radius:24px}
+.mail .mail-title button[aria-pressed=true]{color:var(--purple)}
+.mail .mail-tools input[type=search]{border-radius:24px;background:var(--background);padding:11px 15px;color:var(--text);border:var(--line)}
+.mail .mail-tools input::placeholder,.mail .room-columns>.sc-story .write-bar textarea::placeholder,.mail .wr-main textarea::placeholder{color:var(--muted)}
+.mail .mail-date{display:flex;gap:14px;align-items:center;justify-content:center;font:500 12px system-ui;letter-spacing:.04em;margin:10px 0 18px;color:var(--muted)}
+.mail-date:before,.mail-date:after{content:"";flex:1;border-top:var(--line)}
+.mail .room-columns .ic-thread .chat-line{margin:16px 0}
+.mail .ic-thread .chat-line .line-avatar,.mail .wr-IC .wr-avatar{width:42px;height:42px;border-radius:50%;box-shadow:0 0 0 2px #b77df540}
+.mail .ic-thread .line-main article p,.mail .wr-IC article p{font:normal 17px/1.7 Georgia,serif;letter-spacing:.005em}
+.mail .line-main header small{font:12px system-ui;color:var(--muted)}
+.mail .room-notes .line-main header small{color:inherit}
+.mail .ooc-thread .line-main article:not([data-bubble=true]){background:var(--surface-raised);padding:11px 16px}
+.mail .ooc-thread .line-main article.chat-mine:not([data-bubble=true]){background:linear-gradient(120deg,#6435a7,#7640af);color:white}
+.mail .room-columns>.sc-story .write-bar,.mail .world-inline .wr-main .wr-compose{border:var(--line);background:var(--background);padding:6px;border-radius:22px;gap:3px}
+.mail .room-columns>.sc-story .write-bar:focus-within,.mail .world-inline .wr-main .wr-compose:focus-within{border-color:var(--purple)}
+.mail .room-columns>.sc-story .write-bar textarea,.mail .world-inline .wr-main .wr-compose textarea{background:none;color:var(--text);padding:9px 5px;font:15px/1.5 system-ui}
+.mail .mail-persona{display:flex;align-items:center;gap:10px;margin:6px 0;font:500 13px system-ui;color:var(--muted)}
+.mail .mail-persona select{max-width:68%;margin:0;padding:7px 12px;border-radius:20px;color:var(--text);background:var(--surface-raised)}
+.mail .room-notes>section{border-radius:16px;box-shadow:none}
+.mail .room-notes>section:after{display:none}
+.mail .room-notes h3{font:normal 22px Georgia,serif}
+.mail .mail-lane{font-size:12px;border-radius:20px;background:#9759de20;padding:5px 10px;color:var(--purple)}
+.mail .world-inline .wr-rail{background:var(--surface);border-right:var(--line)}
+.mail .world-inline .wr-main{background:var(--surface)}
+.mail .world-inline .wr-rail nav section>strong{font:600 12px system-ui;letter-spacing:.06em;color:var(--muted)}
+.mail button.mail-focus{display:none}
+@container main (min-width:790px){
+ .mail button.mail-focus{display:block;font:500 13px system-ui;padding:8px 12px;white-space:nowrap}
+ .mail .world-pane>button.mail-focus{align-self:flex-end;margin-bottom:5px;border-radius:22px}
+ .moon-main .mail .conversations[data-focus=true]:has(>.moon-rooms){padding-left:0}
+ .moon-main .mail .conversations[data-focus=true]>.moon-rooms,.mail .world-inbox[data-focus=true]>.world-menu{display:none}
+ .moon-main .mail .world-inbox[data-focus=true]{grid-template-columns:minmax(0,1fr)}
+}
+@container main (max-width:590px){
+ .mail .mail-tabs button{padding:7px 10px;flex:auto;font-size:13px}
+ .mail .mail-head button{font-size:12px;padding:8px 10px}
+ .mail .mail-head button svg{display:none}
+ .mail .mail-title h2{font-size:20px}
+ .mail .room-columns>.sc-story .write-bar button{min-width:32px}
+}

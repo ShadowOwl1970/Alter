@@ -3,7 +3,7 @@ import {galleryTags} from "./galleryTags"
 import {Card,GalleryHead,Mark,useGallery} from "./Gallery"
 import {LibraryFiles} from "./LibraryFiles"
 import {full,roomFor} from "./libraryFile"
-import StudioHeader from "./StudioHeader"
+import {TemplateShelves} from "./StudioTemplatePreview"
 import Roleplays from "./Roleplays"
 import CommunityCopies from "./CommunityCopies"
 import {recentFirst,stampEdit} from "./characterRecency"
@@ -1547,14 +1547,10 @@ function StudioContent({ userId,initialId,initialShelf="Characters",overview }:S
       />
     );
 
-  const navigation=(overview||initialShelf.includes("Templates"))&&<nav className="studio-shelves" aria-label="Studio">
-    {Object.entries({"Community Templates":["Character Templates","World Templates","Roleplay Templates"]}).map(([group,links])=>
-      <div key={group}>{links.map(label=><button key={label} type="button" aria-current={label===shelf?"page":undefined} onClick={()=>setShelf(label)}>{label}</button>)}</div>)}
-  </nav>;
-  if(shelf==="Roleplays"||shelf==="Roleplay Templates")return <div className="alter-studio">{navigation}<Roleplays key={shelf} mode={shelf==="Roleplays"?"studio":"templates"}/></div>
-  if(shelf!=="Characters")return <div className={libraryOnly?"alter-studio ink-templates":"alter-studio"}>{navigation}
-    {shelf!=="Worlds"&&<StudioHeader title={shelf} />}
-    {libraryOnly&&<p className="ink-note">Start from a saved layout, turn a character into a reusable template, or build a questionnaire.</p>}
+  const navigation=(overview||shelf.includes("Templates"))&&<TemplateShelves shelf={shelf} choose={setShelf}/>
+  const studioClass=shelf.includes("Templates")?"alter-studio ink-templates folio":"alter-studio"
+  if(shelf==="Roleplays"||shelf==="Roleplay Templates")return <div className={studioClass}>{navigation}<Roleplays key={shelf} mode={shelf==="Roleplays"?"studio":"templates"}/></div>
+  if(shelf!=="Characters")return <div className={studioClass}>{navigation}
     {libraryOnly&&<CommunityCopies kind="character" start={c=>{
       if(!roomFor("character",characters.length)){window.alert(full("character"));return}
       if(savedDraft&&!window.confirm("Replace your unfinished character draft?"))return

@@ -5,6 +5,7 @@ import "./showcaseWall.css"
 
 const paths={
  art:"M3 4h18v16H3zM3 16l6-6 5 5 3-3 4 4M15 8h.01",
+ bento:"M3 4h11v10H3zM17 4h4v10h-4zM3 17h18v3H3z",
  grid:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
  list:"M8 5h13M8 12h13M8 19h13M3 5h.4M3 12h.4M3 19h.4",
  funnel:"M2 4h20l-8 9v6l-4 2v-8z",
@@ -14,11 +15,11 @@ const paths={
 function SymbolIcon({name}:{name:keyof typeof paths}){
  return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>
 }
-const tabs=["For You","Following","Characters","Worlds","Templates","All"]
-export function WallBar({filters,apply,grid,toggle}:{filters:Filters;apply:(next:Partial<Filters>)=>void;grid:boolean;toggle:(value:boolean)=>void}){
- const selected=filters.mine||filters.bookmarks?"":filters.templates?"Templates":filters.following?"Following":filters.kind==="character"?"Characters":filters.kind==="world"?"Worlds":filters.kind?"":filters.sort==="personal"?"For You":"All"
+const tabs=["For You","Following","Characters","Worlds","Templates","Posts","Saved","All"]
+export function WallBar({filters,apply,grid,stream,toggle}:{filters:Filters;apply:(next:Partial<Filters>)=>void;grid:boolean;stream?:boolean;toggle:(value:boolean,live?:boolean)=>void}){
+ const selected=filters.bookmarks?"Saved":filters.mine?"":filters.templates?"Templates":filters.following?"Following":filters.kind==="character"?"Characters":filters.kind==="world"?"Worlds":filters.kind==="creative"?"Posts":filters.sort==="personal"?"For You":"All"
  function pick(label:string){
-  apply({kind:label==="Characters"?"character":label==="Worlds"?"world":"",mine:false,bookmarks:false,templates:label==="Templates",following:label==="Following",sort:label==="For You"?"personal":label==="All"?"recent":filters.sort})
+  apply({kind:label==="Characters"?"character":label==="Worlds"?"world":label==="Posts"?"creative":"",mine:false,bookmarks:label==="Saved",templates:label==="Templates",following:label==="Following",sort:label==="For You"?"personal":label==="All"?"recent":filters.sort})
  }
  const count=[filters.tag,filters.genre,filters.query,filters.mine,filters.bookmarks,filters.kind==="creative"].filter(Boolean).length
  return <div className="wall-bar">
@@ -26,7 +27,8 @@ export function WallBar({filters,apply,grid,toggle}:{filters:Filters;apply:(next
   <div className="wall-options">
    <div role="group" aria-label="Showcase view">
     <button aria-label="Grid" title="Grid" aria-pressed={grid} onClick={()=>toggle(true)}><SymbolIcon name="grid"/></button>
-    <button aria-label="Live feed" title="Live feed" aria-pressed={!grid} onClick={()=>toggle(false)}><SymbolIcon name="list"/></button>
+    <button aria-label="Live feed" title="Live feed" aria-pressed={!grid&&stream} onClick={()=>toggle(false,true)}><SymbolIcon name="list"/></button>
+    <button aria-label="Bento" title="Bento" aria-pressed={!grid&&!stream} onClick={()=>toggle(false)}><SymbolIcon name="bento"/></button>
    </div>
    <select aria-label="Sort Showcase" value={filters.sort} onChange={e=>apply({sort:e.target.value})}>
     <option value="personal">Sort: Relevant</option><option value="recent">Sort: Recent</option><option value="popular">Sort: Popular</option>
@@ -54,6 +56,7 @@ export function WallCard({post,read,visit,update,action}:{action:(type:"report"|
  return <article className="wall-card" ref={ref} onKeyDown={e=>{if(e.key==="Escape")menu(false)}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))menu(false)}}>
   <button className="wall-open" aria-label={"Open "+post.title} onClick={()=>read(post.id)}>
    {art?<span className="wall-art"><img src={post.thumbnail} loading="lazy" decoding="async" alt="" onError={()=>fail(true)}/><i><SymbolIcon name="art"/></i></span>:<i className="wall-glyph"><SymbolIcon name={post.allowCopy?"grid":"pen"}/></i>}
+   <span className="exhibit-kind">{post.kind==="creative"?"Post":post.kind==="character"?"Character":"World"}{post.allowCopy?" · Template":""}</span>
    {title&&<strong>{title}</strong>}
    {post.intro&&<span className="wall-excerpt">{post.intro}</span>}
   </button>

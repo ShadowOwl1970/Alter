@@ -113,12 +113,6 @@ function Workspace({session}:{session:Session}){
    window.addEventListener("keydown",close)
    return ()=>{window.removeEventListener("keydown",close);window.removeEventListener("alter-my-profile",mine)}
   },[])
-  useEffect(()=>{
-    if(!drawer)return
-    const close=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]"))panel(null)}
-    window.addEventListener("keydown",close)
-    return ()=>window.removeEventListener("keydown",close)
-  },[drawer])
   useEffect(()=>{panel(null);window.scrollTo(0,0)},[activePage,characterId,visit,roomId])
   function setActivePage(page:Screen, targetId?:string){
     panel(null)

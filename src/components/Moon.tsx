@@ -42,7 +42,9 @@ export function Navigation({current,go,count,actions,user}:{current:Page;go:Go;c
  const [studio,expand]=useState(true)
  const [open,show]=useState(false)
  const [query,search]=useState("")
+ const [cursor,point]=useState(0)
  const input=useRef<HTMLInputElement>(null)
+ useEffect(()=>{if(pages.slice(1,5).includes(current))expand(true)},[current])
  const worlds=useWorldShelf(user,current)
  const [people,set]=useState<Pick<Item,"id"|"name">[]>([])
  function refresh(){
@@ -50,7 +52,7 @@ export function Navigation({current,go,count,actions,user}:{current:Page;go:Go;c
  }
  useEffect(()=>{
   function key(e:KeyboardEvent){
-   if(e.key==="Escape"){show(false);search("")}
+   if(e.key==="Escape"){show(false);point(0);search("")}
    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"&&!document.querySelector("dialog[open]")){e.preventDefault();input.current?.focus()}
   }
   window.addEventListener("keydown",key);return ()=>window.removeEventListener("keydown",key)
@@ -60,7 +62,7 @@ export function Navigation({current,go,count,actions,user}:{current:Page;go:Go;c
   ...people.map(c=>({...c,page:"Characters" as const})),
   ...worlds.map(w=>({name:w.name,page:"Worlds" as const,id:w.id}))
  ].filter(r=>r.name.toLowerCase().includes(query.toLowerCase().trim()))
- function jump(p:Page,id?:string){show(false);search("");go(p,id)}
+ function jump(p:Page,id?:string){if(pages.slice(1,5).includes(p))expand(true);show(false);point(0);search("");go(p,id)}
  return <>
  <aside id="moon-nav" className="moon-nav" data-compact={compact} data-open={open}>
   <button className="moon-brand" aria-label="Alter home" onClick={()=>jump("Home")}><img src={logoUrl} width="46" height="46" alt=""/><span>Alter</span></button>
@@ -83,9 +85,17 @@ export function Navigation({current,go,count,actions,user}:{current:Page;go:Go;c
  }}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
  <button className="moon-menu" aria-label="Menu" aria-expanded={open} aria-controls="moon-nav" onClick={()=>show(!open)}>☰</button>
  <button className="moon-mobile-brand" aria-label="Alter home" onClick={()=>jump("Home")}><img src={logoUrl} width="36" height="36" alt=""/></button>
- <div className="moon-search" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))search("")}}>
-  <Icon name="Search"/><input ref={input} type="search" placeholder="Search Alter…" aria-label="Search pages and local library" value={query} onFocus={refresh} onChange={e=>search(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&query.trim()&&results[0])jump(results[0].page,results[0].id)}}/>{current==="Showcase"&&<button className="filter-toggle" onClick={()=>window.dispatchEvent(new Event("alter-show-filters"))}>Filters</button>}
-  {query.trim()&&<div className="moon-results">{results.length?results.map(r=><button key={r.page+r.id} onMouseDown={e=>e.preventDefault()} onClick={()=>jump(r.page,r.id)}>{r.name}<small>{r.id?r.page:"Page"}</small></button>):"No pages or local creations found."}</div>}
+ <div className="moon-search" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){point(0);search("")}}}>
+  <Icon name="Search"/><input ref={input} type="search" placeholder="Search Alter…" aria-label="Search pages and local library" value={query} onFocus={refresh} onChange={e=>{point(0);search(e.target.value)}} role="combobox" aria-autocomplete="list" aria-expanded={!!query.trim()} aria-controls={query.trim()?"alter-results":undefined} aria-activedescendant={query.trim()&&results[cursor]?"alter-result-"+cursor:undefined} onKeyDown={e=>{
+   if(!query.trim()||!results.length||e.nativeEvent.isComposing)return
+   if(e.key==="Enter"){const hit=results[cursor]??results[0];jump(hit.page,hit.id)}
+   if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+    e.preventDefault()
+    const next=(cursor+(e.key==="ArrowDown"?1:-1)+results.length)%results.length
+    point(next);document.getElementById("alter-result-"+next)?.scrollIntoView({block:"nearest"})
+   }
+  }}/>{current==="Showcase"&&<button className="filter-toggle" onClick={()=>window.dispatchEvent(new Event("alter-show-filters"))}>Filters</button>}
+  {query.trim()&&<div className="moon-results" id="alter-results" role="listbox" aria-label="Search results">{results.length?results.map((r,index)=><button id={"alter-result-"+index} role="option" aria-selected={index===cursor} tabIndex={-1} key={r.page+r.id} onMouseDown={e=>e.preventDefault()} onClick={()=>jump(r.page,r.id)}>{r.name}<small>{r.id?r.page:"Page"}</small></button>):"No pages or local creations found."}</div>}
  </div>
  <div className="moon-actions">{actions}</div>
  </header></>

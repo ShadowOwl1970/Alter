@@ -55,3 +55,43 @@
 .cp-example {background:#9150df38;justify-self:end;border-radius:16px 4px 16px 16px;padding:12px 16px;line-height:1.6}
 .cp-appearance p {margin:0;font-size:.9rem}
 .cp-appearance>button {justify-self:start}
+
+.cp-interests{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0;grid-column:1/-1}
+.cp-interests span{border:1px solid color-mix(in srgb,var(--cp-color),transparent 50%);border-radius:22px;background:color-mix(in srgb,var(--cp-color),transparent 86%);padding:6px 12px;font:500 13px system-ui;max-width:100%}
+.sc.cp-manager{width:min(1080px,96vw);margin:auto;max-height:92dvh;background:#191628;color:#f9f5ff;border:1px solid #53436d;border-radius:24px;padding:0;box-shadow:0 22px 100px #090615aa;font:15px/1.5 system-ui;--surface:#201a33;--muted:#cec5dd;--purple:#debaff}
+.cp-manager::backdrop{background:#080616bf;backdrop-filter:blur(6px)}
+.cp-manager .cp-heading{background:radial-gradient(ellipse at 74% 150%,#865998,transparent 59%),linear-gradient(105deg,#271c41,#432666 65%,#201730);padding:20px 26px;justify-content:space-between;margin:0}
+.cp-heading small{color:#e1c0ff;letter-spacing:.2em;text-transform:uppercase;font:700 11px system-ui}
+.cp-manager .cp-heading h2{font:normal 32px Georgia,serif;letter-spacing:-.03em;margin:4px 0;color:white}
+.cp-manager>p,.cp-manager>label,.cp-manager>.sc-tools:not(.cp-heading,.cp-footer){margin:14px 24px}
+.cp-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(18px,3vw,34px);padding:24px}
+.cp-live>small,.cp-controls>fieldset>small,.cp-manager .cp-controls p,.cp-footer span{color:#cbc1dd;font:13px/1.5 system-ui}
+.cp-manager .cp-live .cp-face{padding:16px;background:#282039;border-radius:18px;margin:12px 0 0}
+.cp-live .cp-cover{height:clamp(110px,12vw,155px);border-radius:12px}
+.cp-live .cp-photo{width:84px;flex:none}
+.cp-live .cp-name h2{font-size:26px;line-height:1.1;margin:0 0 5px}
+.cp-live .cp-name span{font-size:13px}
+.cp-live .cp-author{gap:12px;margin:0 4px 18px}
+.cp-live .cp-featured{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cp-live .cp-featured button{color:inherit;min-width:0;background:#ffffff0d}
+.cp-live .cp-featured img{aspect-ratio:1.8}
+.cp-controls nav{display:flex;gap:4px;border-bottom:1px solid #493b60;padding-bottom:12px;overflow:auto}
+.cp-manager .cp-controls nav button,.cp-manager .cp-heading button,.cp-manager .cp-footer button{border-radius:26px;min-height:42px;font:500 14px system-ui;color:#fff}
+.cp-manager .cp-controls nav button{background:none;flex:auto;border-color:transparent;padding:9px}
+.cp-manager .cp-controls nav button[aria-pressed=true],.cp-manager .cp-footer .sc-main{background:linear-gradient(115deg,#6733a7,#8f49c1);border-color:#b17cdd}
+.cp-manager .cp-controls fieldset{margin:0;padding:0;border:0}
+.cp-controls h3,.cp-controls legend{font:normal 24px Georgia,serif;margin:18px 0 10px}
+.cp-controls label{font:500 14px system-ui}
+.cp-manager .cp-controls input:not([type=checkbox]),.cp-manager .cp-controls textarea,.cp-manager .cp-controls select{border:1px solid #594770;color:#fff;background:#120f20;border-radius:12px;padding:11px;font:15px/1.45 system-ui;max-width:100%}
+.cp-manager .cp-controls input[type=color]{padding:4px}
+.cp-controls .cp-sample{object-fit:cover;width:100%;height:110px;border-radius:14px}
+.cp-controls .cp-sample.avatar{width:82px;height:82px;border-radius:50%}
+.cp-controls .sc-tools label{flex:1 1 225px}
+.cp-choices .sc-option{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid transparent}
+.cp-choices label:has(:checked){border-color:#bd84f2;background:#433060}
+.cp-choices input{accent-color:#a86cdb}
+.cp-choices img{width:66px;height:52px;object-fit:cover;border-radius:8px}
+.cp-choices small{display:block;color:#dbc8ff;text-transform:capitalize}
+.cp-manager .cp-footer{margin:0;padding:14px 24px;box-shadow:none;z-index:2}
+.cp-footer span{margin-left:auto}
+@media(max-width:790px){.cp-workspace{grid-template-columns:minmax(0,1fr);padding:16px}.cp-manager .cp-footer{padding:10px 14px}.cp-footer span{display:none}.cp-manager .cp-controls nav button{padding:7px;font-size:13px}.cp-manager .cp-footer button{flex:auto;padding:9px}.cp-manager .cp-heading{padding:16px}.cp-manager .cp-heading h2{font-size:26px}}

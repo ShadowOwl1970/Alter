@@ -346,3 +346,10 @@
  .alter-app:not([data-quiet=true]) .moon-home .moon-strip img{transition:transform .24s}
  .alter-app:not([data-quiet=true]) .moon-home .moon-strip button:hover img{transform:scale(1.045)}
 }
+
+.moon-results button[aria-selected=true]{background:var(--active-bg);color:var(--purple)}
+.moon-results button small{color:var(--muted);font:12px system-ui}
+.moon-nav nav button[aria-current=page]{box-shadow:inset 3px 0 var(--purple)}
+.moon-top .moon-actions>button[aria-expanded=true]{background:var(--active-bg);border-color:var(--purple)}
+.moon-nav nav button:focus-visible,.moon-actions button:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
+@media(min-width:901px){.moon-nav[data-compact=true] nav button.moon-sub[data-folded=true]{display:flex}}

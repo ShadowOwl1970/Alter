@@ -62,7 +62,7 @@ export function Navigation({current,go,count,actions,user}:{current:Page;go:Go;c
   ...people.map(c=>({...c,page:"Characters" as const})),
   ...worlds.map(w=>({name:w.name,page:"Worlds" as const,id:w.id}))
  ].filter(r=>r.name.toLowerCase().includes(query.toLowerCase().trim()))
- function jump(p:Page,id?:string){if(pages.slice(1,5).includes(p))expand(true);show(false);point(0);search("");go(p,id)}
+ function jump(p:Page,id?:string){if(pages.slice(1,5).includes(p))expand(true);show(false);point(0);search("");input.current?.blur();go(p,id)}
  return <>
  <aside id="moon-nav" className="moon-nav" data-compact={compact} data-open={open}>
   <button className="moon-brand" aria-label="Alter home" onClick={()=>jump("Home")}><img src={logoUrl} width="46" height="46" alt=""/><span>Alter</span></button>

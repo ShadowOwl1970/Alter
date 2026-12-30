@@ -44,8 +44,8 @@ export default function StorageSettings({user}:{user:string}){
   <p role="status">{busy?"Checking storage…":message}</p>
   {info&&<>
    <div className="storage-stats">
-    <div>Cloud characters<strong>{info.characters} / {limits.character}</strong></div>
-    <div>Cloud worlds<strong>{info.worlds} / {limits.world}</strong></div>
+    <div>Cloud characters<strong>{info.characters} / {limits.character}</strong><progress aria-label="Cloud character slots used" max={limits.character} value={info.characters}/></div>
+    <div>Cloud worlds<strong>{info.worlds} / {limits.world}</strong><progress aria-label="Cloud world slots used" max={limits.world} value={info.worlds}/></div>
     <div>Private artwork<strong>{total(info.assets)}</strong>{info.assets.length} files</div>
    </div>
    <p>Artwork totals exclude messages, published copies and external links. New large JPEGs and PNGs are optimized when the result is smaller.</p>

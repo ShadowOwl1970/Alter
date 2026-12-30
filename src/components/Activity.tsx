@@ -25,6 +25,17 @@ type Item = {
   created: string;
   seen: boolean;
 };
+function dayOf(created:string){
+ const now=new Date(),date=new Date(created)
+ if(now.toDateString()===date.toDateString())return "Today"
+ now.setDate(now.getDate()-1)
+ return now.toDateString()===date.toDateString()?"Yesterday":"Earlier"
+}
+function category(kind:string){
+ if(["like","comment","follow"].includes(kind))return "Showcase"
+ if(kind==="invite")return "Messages"
+ return kind.startsWith("interest")?"Match":"Worlds"
+}
 type Feed = { staff: boolean; through: string; items: Item[] };
 type Ticket = {
   id: string;
@@ -255,6 +266,10 @@ export default function Activity({
   const [feed, set] = useState<Feed>();
   const [error, report] = useState("");
   const [tab, select] = useState("Recent");
+  const [filter,change]=useState("")
+  const bell=useRef<HTMLButtonElement>(null)
+  const heading=useRef<HTMLHeadingElement>(null)
+  useEffect(()=>{if(opened)heading.current?.focus({preventScroll:true})},[opened])
   const seq = useRef(0);
   const load = useCallback(async (task = "list", opts = {}) => {
     const current = ++seq.current;
@@ -282,17 +297,17 @@ export default function Activity({
   }, [load]);
   const unread = feed?.items.filter((i) => !i.seen) ?? [];
   const count = unread.length + supportCount + messageCount;
-  const items = tab === "Unread" ? unread : feed?.items;
+  const items = (tab === "Unread" ? unread : feed?.items)?.filter(i=>!filter||category(i.kind)===filter);
   return (
     <>
       <button
         type="button"
-        className="profile-avatar activity-bell"
+        ref={bell} className="profile-avatar activity-bell"
         aria-label={badge?"Activity · " + count + " unread":"Activity"}
         title="Activity" aria-expanded={opened}
         onClick={() => {
           onOpen();if(opened)return;
-          select("Recent");
+          select("Recent");change("");
           window.dispatchEvent(new Event("alter-refresh-unread"));
 
           void load();
@@ -314,30 +329,21 @@ export default function Activity({
         {badge && count > 0 && <b aria-hidden="true">{count > 99 ? "99+" : count}</b>}
       </button>
       {opened&&<aside className="moon-drawer alter-activity" aria-label="Notifications">
-        <header>
-          <h2>Notifications</h2>
-
+        <header className="pulse-head">
+          <div><small>✦　Activity</small><h2 tabIndex={-1} ref={heading}>Notifications</h2></div>
+          <button aria-label="Close notifications" onClick={()=>{onOpen();bell.current?.focus()}}>×</button>
         </header>
         <div className="activity-tabs">
-          {["Recent", "Unread", ...(feed?.staff ? ["Reports"] : [])].map(
-            (t) => (
-              <button
-                key={t}
-                aria-pressed={tab === t}
-                onClick={() => select(t)}
-              >
-                {t}
-              </button>
-            ),
-          )}
-          {!!unread.length && tab !== "Reports" && (
-            <button
-              onClick={() => void load("all", { through: feed?.through })}
-            >
-              {supportCount || messageCount ? "Mark other activity read" : "Mark all read"}
-            </button>
-          )}
+          {["Recent","Unread",...(feed?.staff?["Reports"]:[])].map(t=>
+            <button key={t} aria-pressed={tab===t} onClick={()=>{select(t);change("")}}>{t}{t==="Unread"&&count>0?" · "+count:""}</button>)}
         </div>
+        {tab!=="Reports"&&<div className="pulse-tools">
+          <select aria-label="Filter notifications" value={filter} onChange={e=>change(e.target.value)}>
+            <option value="">All activity</option>
+            {["Showcase","Match","Messages","Worlds","Support"].map(k=><option key={k}>{k}</option>)}
+          </select>
+          {!!unread.length&&!filter&&<button onClick={()=>void load("all",{through:feed?.through})}>Mark activity read</button>}
+        </div>}
         {error && (
           <p role="alert">
             {error} <button onClick={() => void load()}>Retry</button>
@@ -348,29 +354,32 @@ export default function Activity({
         ) : (
           <>
             {!feed && !error && <p>Checking activity…</p>}
-            {messageCount > 0 && (
-              <section data-new="true">
+            {messageCount > 0 && (!filter||filter==="Messages") && (
+              <section className="pulse-shortcut" data-new="true">
                 <button type="button" className="activity-link" onClick={() => {openMessages()}}>
                   Messages · {messageCount} unread →
                 </button>
               </section>
             )}
-            {supportCount > 0 && (
-              <section data-new="true">
+            {supportCount > 0 && (!filter||filter==="Support") && (
+              <section className="pulse-shortcut" data-new="true">
                 <button className="activity-link" onClick={() => {openSupport()}}>
                   Support updates · {supportCount} unread →
                 </button>
               </section>
             )}
-            {!messageCount && !supportCount && items?.length === 0 && (
+            {!(messageCount&&(!filter||filter==="Messages")) && !(supportCount&&(!filter||filter==="Support")) && items?.length === 0 && (
               <p>
-                {tab === "Unread"
+                {filter?"No matching activity.":tab === "Unread"
                   ? "You’re caught up."
                   : "No recent activity yet."}
               </p>
             )}
-            {items?.map((i) => (
-              <section key={i.id} data-new={!i.seen}>
+            {items?.map((i,index) => (
+              <div key={i.id}>
+                {(!index||dayOf(i.created)!==dayOf(items[index-1].created))&&<h3 className="pulse-day">{dayOf(i.created)}</h3>}
+                <section className="pulse-row" data-new={!i.seen}>
+                <b className="pulse-icon" aria-hidden="true">{({Showcase:"✦",Worlds:"◎",Match:"♡",Messages:"✉"})[category(i.kind)]}</b>
                 <button
                   className="activity-link"
                   onClick={() => {
@@ -379,17 +388,18 @@ export default function Activity({
                     visit(i.kind, i.target);
                   }}
                 >
+                  <small>{category(i.kind)} · <time dateTime={i.created} title={new Date(i.created).toLocaleString()}>{new Date(i.created).toLocaleString(undefined,dayOf(i.created)==="Earlier"?{month:"short",day:"numeric"}:{hour:"numeric",minute:"2-digit"})}</time></small>
                   <strong>{i.pen || "A writer"}</strong>{" "}
                   {actions[i.kind] ?? "sent an update"}
-                  {i.label && <> · {i.label}</>}
-                  <small>{new Date(i.created).toLocaleString()}</small>
+                  {i.label && <span>{i.label}</span>}
+
                 </button>
                 {!i.seen && (
-                  <button onClick={() => void load("seen", { id: i.id })}>
-                    Mark read
+                  <button className="pulse-read" title="Mark read" aria-label={"Mark read · "+(i.pen||"A writer")+" "+(i.label||i.kind)} onClick={() => void load("seen", { id: i.id })}>
+                    ✓
                   </button>
                 )}
-              </section>
+              </section></div>
             ))}
           </>
         )}

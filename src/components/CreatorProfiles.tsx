@@ -13,7 +13,18 @@ async function creator<T>(task:string,options:object={}):Promise<T>{
  return data as T
 }
 
+function splitBio(value=""){
+ const match=/(?:^|\n\n)Interests: ([^\n]+)$/.exec(value)
+ return match?{text:value.slice(0,match.index),tags:match[1]}:{text:value,tags:""}
+}
+function joinBio(text:string,tags:string){
+ const list=tags.split(",").map(t=>t.trim()).filter(Boolean)
+ return [text.trim(),list.length?"Interests: "+list.join(", "):""].filter(Boolean).join("\n\n")
+}
+
 export function ProfileFace({profile,open,children}:{children?:React.ReactNode;profile:Identity&Partial<PublicStyle>;open?:(id:string)=>void}){
+ const {text,tags}=splitBio(profile.bio)
+ const about=<>{text&&<p>{text}</p>}{tags&&<div className="cp-interests" aria-label="Interests">{tags.split(",").map((t,i)=><span key={i}>{t.trim()}</span>)}</div>}</>
  const accent=profile.accent||"#8054c5"
  return <div className={children?"cp-face cp-public":"cp-face"} data-painted={!!profile.profileColor} style={{"--cp-color":accent,...paint(profile.profileColor),fontFamily:fontFamily(profile.profileFont)} as CSSProperties & {"--cp-color":string}}>
   <div className="cp-cover">{profile.banner&&<img src={profile.banner} alt=""/>}</div>
@@ -22,11 +33,11 @@ export function ProfileFace({profile,open,children}:{children?:React.ReactNode;p
    <div><div className="cp-name"><h2 style={{fontFamily:fontFamily(profile.penFont)}}>{profile.pen}</h2><span>{profile.username?"@"+profile.username:"#"+profile.id.slice(0,8)}{profile.pronouns&&" · "+profile.pronouns}</span></div>
    {children}
    {children&&profile.headline&&<h3>{profile.headline}</h3>}
-   {children&&profile.bio&&<p>{profile.bio}</p>}
+   {children&&about}
    </div>
   </div>
   {!children&&profile.headline&&<h3>{profile.headline}</h3>}
-  {!children&&profile.bio&&<p>{profile.bio}</p>}
+  {!children&&about}
   {!!profile.featured?.length&&<><h3>Featured work</h3><div className="cp-featured">
    {profile.featured.map(item=><button key={item.id} type="button" disabled={!open} onClick={()=>open?.(item.id)}>
     {item.thumbnail&&<img src={item.thumbnail} alt=""/>}
@@ -47,7 +58,7 @@ function AppearanceEditor({draft,patch}:{draft:Editable;patch:(changes:Partial<P
   <legend>Profile &amp; chat style</legend>
   <div className="cp-palettes">
    {presets.map(([name,profileColor,bubbleColor,accent])=>
-    <button type="button" key={name} onClick={()=>patch({profileColor,bubbleColor,accent})}>
+    <button type="button" key={name} aria-pressed={draft.profileColor===profileColor&&draft.bubbleColor===bubbleColor&&draft.accent===accent} onClick={()=>patch({profileColor,bubbleColor,accent})}>
      <i aria-hidden="true" style={{background:'linear-gradient(130deg,'+profileColor+' 50%,'+bubbleColor+' 50%)'}}/>{name}
     </button>)}
   </div>
@@ -75,12 +86,15 @@ function AppearanceEditor({draft,patch}:{draft:Editable;patch:(changes:Partial<P
 }
 
 export function ProfileManager({visit,editId}:{visit:(id:string)=>void;editId?:string}){
+ const [section,choose]=useState("About")
+ const [interests,changeInterests]=useState("")
  const savedPhoto=useContext(ProfilePhotoSaved)
  const display=useContext(PenName)
  const dialog=useRef<HTMLDialogElement>(null)
  const [names,setNames]=useState<Identity[]>([])
  const pen=penValue(null,display)
  const [draft,set]=useState<Editable>()
+ const bio=joinBio(draft?.bio||"",interests)
  const [busy,wait]=useState(false)
  const [dirty,mark]=useState(false)
  const [error,report]=useState("")
@@ -88,16 +102,16 @@ export function ProfileManager({visit,editId}:{visit:(id:string)=>void;editId?:s
  useEffect(()=>{if(saved&&draft)dialog.current?.scrollTo(0,0)},[saved,draft])
  async function action(task:string,id?:string){
   if(task==="mine"||(task==="edit"&&!dialog.current?.open)){
-   dialog.current?.showModal();set(undefined);setNames([]);mark(false)
+   choose("About");dialog.current?.showModal();set(undefined);setNames([]);mark(false)
   }
   wait(true);report("");notify(false)
   try{
    if(task==="mine")setNames(await creator<Identity[]>("mine"))
    else{
-    const data=await creator<Editable>(task,task==="save"&&draft?profilePayload(draft):{id,pen:pen.trim()})
+    const data=await creator<Editable>(task,task==="save"&&draft?profilePayload({...draft,bio}):{id,pen:pen.trim()})
     if(data.profileColor===undefined)throw Error("Run Alter-10.6.0.sql in Supabase to enable appearance settings.")
     if(task==="save")savedPhoto(data.avatar,data.version)
-    set(data);mark(false);notify(task==="save")
+    const parts=splitBio(data.bio);changeInterests(parts.tags);set({...data,bio:parts.text});mark(false);notify(task==="save")
    }
    dialog.current?.scrollTo(0,0)
   }catch(e){report(problem(e))}finally{wait(false)}
@@ -119,36 +133,49 @@ export function ProfileManager({visit,editId}:{visit:(id:string)=>void;editId?:s
  return <>
   <button type="button" className="sc-main" onClick={()=>action(editId?"edit":"mine",editId)}>{editId?"Edit profile":"My profile"}</button>
   <dialog className="sc sc-modal cp-manager" ref={dialog} onCancel={e=>{e.preventDefault();leave()}} aria-label="Creator profile">
-   <div className="sc-tools"><h2>{draft?"Edit creator profile":"My creator profile"}</h2>
+   <div className="sc-tools cp-heading"><div><small>✦　Alter</small><h2>{draft?"Customize profile":"My profile"}</h2></div>
     <button disabled={busy} onClick={leave}>Close</button></div>
    {error&&<p role="alert">{error}</p>}
    {busy&&<p role="status">Working…</p>}
    {saved&&<p role="status">Public profile saved.</p>}
-   {draft?<><ProfileFace profile={draft}/>
+   {draft?<><div className="cp-workspace">
+    <div className="cp-live"><small>Live preview · Visible to signed-in writers after saving</small><ProfileFace profile={{...draft,bio}}/></div>
+    <div className="cp-controls">
+    <nav aria-label="Profile sections">{["About","Images","Style","Featured"].map(name=><button key={name} type="button" aria-pressed={section===name} onClick={()=>choose(name)}>{name}</button>)}</nav>
     <fieldset disabled={busy}>
-     <legend>Visible to signed-in writers</legend>
-     <AppearanceEditor draft={draft} patch={patch}/>
+     {section==="Style"&&<AppearanceEditor draft={draft} patch={patch}/>}
+     {section==="About"&&<>
+     <h3>About {draft.pen}</h3>
+     <p>Change your pen name in Settings → Creative preferences.</p>
      <label>Headline<input maxLength={100} value={draft.headline} onChange={e=>patch({headline:e.target.value})}/></label>
      <label>Pronouns<input maxLength={50} value={draft.pronouns} onChange={e=>patch({pronouns:e.target.value})}/></label>
      <label>Bio<textarea rows={4} maxLength={1000} value={draft.bio} onChange={e=>patch({bio:e.target.value})}/></label>
 
+     <label>Interests<input value={interests} maxLength={980} placeholder="Fantasy, slow burns, worldbuilding" onChange={e=>{changeInterests(e.target.value);mark(true);notify(false)}}/></label>
+     <p>Separate interests with commas. They appear at the end of your public bio.</p>
+     <small>{bio.length} / 1,000 characters including interests</small>
+     </>}
+     {section==="Images"&&<><h3>Profile artwork</h3>
      {(["avatar","banner"] as const).map(k=><div className="sc-tools" key={k}>
+      {draft[k]&&<img className={"cp-sample "+k} src={draft[k]} alt={"Current "+k}/>}
       <label>{k==="avatar"?"Profile picture":"Banner"}<input type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void upload(k,f)}}/></label>
       {draft[k]&&<button className="sc-remove" onClick={()=>patch({[k]:""})}>Remove {k}</button>}
      </div>)}
      <p>Images are saved as stills. Square portraits and wide banners work best.</p>
-     <h3>Featured work · {draft.featured.length}/6</h3>
+     </>}
+     {section==="Featured"&&<><h3>Featured work · {draft.featured.length}/6</h3>
      <p>Choose published work in the order you want it shown. All your other posts under this pen name remain visible below it.</p>
      {!draft.choices.length&&<p>Publish a character or world as {draft.pen} to feature it here.</p>}
-     {draft.choices.map(item=>{
+     <div className="cp-choices">{draft.choices.map(item=>{
       const checked=draft.featured.some(p=>p.id===item.id)
-      return <label className="sc-option" key={item.id}><input type="checkbox" checked={checked} disabled={!checked&&draft.featured.length>=6} onChange={()=>patch({featured:toggleWork(draft.featured,item)})}/>{item.title} · {item.kind}</label>
-     })}
-    </fieldset>
+      return <label className="sc-option" key={item.id}><input type="checkbox" checked={checked} disabled={!checked&&draft.featured.length>=6} onChange={()=>patch({featured:toggleWork(draft.featured,item)})}/>{item.thumbnail&&<img src={item.thumbnail} alt=""/>}<span><strong>{item.title}</strong><small>{item.kind}</small></span></label>
+     })}</div></>}
+    </fieldset></div></div>
+    {bio.length>1000&&<p role="alert">Shorten your bio or interests by {bio.length-1000} characters before saving.</p>}
     <div className="sc-tools cp-footer">
-     <button type="button" className="sc-main" disabled={busy||!dirty} onClick={()=>action("save")}>Save public profile</button>
+     <button type="button" className="sc-main" disabled={busy||!dirty||bio.length>1000} onClick={()=>action("save")}>Save public profile</button>
      <button disabled={busy||dirty} onClick={()=>{dialog.current?.close();visit(draft.id)}}>View profile</button>
-     <button onClick={()=>dialog.current?.scrollTo(0,0)}>Preview</button>
+     <span>{dirty?"Unsaved changes":saved?"Saved":"Public profile"}</span>
     </div>
    </>:!busy&&<>
     <p>Change your public pen name in Settings → Creative preferences.</p>
